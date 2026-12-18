@@ -264,7 +264,7 @@ public struct AppleFoundationNewsIntelligence: PlainNewsIntelligence {
             let response = try await session.respond(
                 to: prompt(article: article, interestProfile: interestProfile),
                 generating: AppleNewsAssessment.self,
-                options: GenerationOptions(samplingMode: .greedy, maximumResponseTokens: 200)
+                options: GenerationOptions(sampling: .greedy, maximumResponseTokens: 200)
             )
             let decoded = response.content
             return PlainNewsAssessment(
