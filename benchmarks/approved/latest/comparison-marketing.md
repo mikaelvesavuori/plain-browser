@@ -1,21 +1,21 @@
 # Plain Benchmark Comparison
 
-- Generated: 2026-05-14T18:08:26.837Z
+- Generated: 2026-12-18T07:34:13.423Z
 - Browser baseline: chromium
 - Claim policy: marketing
 - Claim gate: passed
-- Environment: macOS 26.3, arm64, Mac14,2
+- Environment: macOS 27.2.1, arm64, Mac16,8
 
 ## Summary
 
 | Metric | Plain Text-Only | Chromium Pair | Plain Images | Chromium Pair |
 | --- | ---: | ---: | ---: | ---: |
 | Runs | 60 | 60 | 60 | 60 |
-| Median load/render time | 557ms | 1.44s | 506ms | 1.44s |
-| Median transfer bytes | 104.0 KB | 393.3 KB | 104.0 KB | 393.3 KB |
-| Median requests | 1.0 | 18.0 | 1.0 | 18.0 |
-| Median script bytes | 0 B | 37.4 KB | 0 B | 37.4 KB |
-| Median resident memory after load | 126.79 MB | 345.12 MB | 118.17 MB | 345.12 MB |
+| Median load/render time | 399ms | 1.22s | 310ms | 1.22s |
+| Median transfer bytes | 111.4 KB | 487.8 KB | 111.4 KB | 487.8 KB |
+| Median requests | 1.0 | 18.5 | 1.0 | 18.5 |
+| Median script bytes | 0 B | 38.0 KB | 0 B | 38.0 KB |
+| Median resident memory after load | 41.70 MB | 407.00 MB | 54.88 MB | 407.00 MB |
 
 ## Evidence
 
@@ -30,25 +30,25 @@
 
 ## Environment
 
-- Host: macOS 26.3, arm64, Mac14,2
-- CPU: Apple M2 (8 logical cores)
-- Memory: 8589.93 MB
-- Node: v25.6.1
-- Swift: Apple Swift version 6.3.2 (swiftlang-6.3.2.1.108 clang-2100.1.1.101)
+- Host: macOS 27.2.1, arm64, Mac16,8
+- CPU: Apple M4 Pro (12 logical cores)
+- Memory: 25769.80 MB
+- Node: v26.15.0
+- Swift: Apple Swift version 6.4.4 (swiftlang-6.4.4.3.6 clang-2100.5.3.3)
 - Browser: chromium 148.0.7778.96
 - Active network interfaces: en0
-- Power: Now drawing from 'AC Power'
+- Power: Now drawing from 'Battery Power'
 
 ## Claim Readiness
 
 Approved:
-- Across paired successful runs in this benchmark set, Plain text-only downloaded 74% fewer bytes than the 60-run Chromium baseline median.
-- Across paired successful runs in this benchmark set, Plain text-only made 94% fewer requests than the Chromium baseline median.
-- Across paired successful runs in this benchmark set, Plain text-only reached a rendered native document 61% sooner than Chromium full page load.
-- Across paired successful runs in this benchmark set, Plain text-only used 63% less resident memory than Chromium after load.
-- Across paired successful runs in this benchmark set, Plain with images downloaded 74% fewer bytes than the Chromium baseline median.
-- Across paired successful runs in this benchmark set, Plain with images reached a rendered native document 65% sooner than Chromium full page load.
-- Across paired successful runs in this benchmark set, Plain with images used 66% less resident memory than Chromium after load.
+- Across paired successful runs in this benchmark set, Plain text-only downloaded 77% fewer bytes than the 60-run Chromium baseline median.
+- Across paired successful runs in this benchmark set, Plain text-only made 95% fewer requests than the Chromium baseline median.
+- Across paired successful runs in this benchmark set, Plain text-only reached a rendered native document 67% sooner than Chromium full page load.
+- Across paired successful runs in this benchmark set, Plain text-only used 90% less resident memory than Chromium after load.
+- Across paired successful runs in this benchmark set, Plain with images downloaded 77% fewer bytes than the Chromium baseline median.
+- Across paired successful runs in this benchmark set, Plain with images reached a rendered native document 75% sooner than Chromium full page load.
+- Across paired successful runs in this benchmark set, Plain with images used 87% less resident memory than Chromium after load.
 - Plain executed 0 page JavaScript by design.
 
 Avoid broad unqualified claims such as "green," "eco-friendly," or "always faster." Use only claims approved by the gate, and cite benchmark URL set, date, machine, network, browser, and median values.

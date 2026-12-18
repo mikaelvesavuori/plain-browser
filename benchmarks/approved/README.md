@@ -4,6 +4,7 @@ This directory contains tracked evidence artifacts that passed Plain's marketing
 
 - `latest/` is the current approved evidence set used by `README.md`.
 - Date-stamped directories preserve the approved evidence at the time it was published.
+- Plain's resident-memory numbers are measured in an **isolated process per (URL, iteration)** via `benchmarks/run-isolated.mjs` (wired into `make bench-plain-marketing`). A single in-process sweep accumulates footprint across all runs and inflates later pages; earlier single-process evidence should not be compared against isolated-process numbers.
 
 Regenerate and publish approved evidence with:
 

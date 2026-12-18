@@ -211,18 +211,20 @@ For release details, see [Release and Packaging](docs/src/content/docs/reference
 Plain keeps public performance claims tied to benchmark evidence. The numbers below come from the latest benchmark run.
 
 <!-- plain-claims:start -->
-Plain's latest benchmark comparison was captured against Chromium on a 20-URL corpus with 3 iterations per URL, using 60/60 paired successful URL/iteration comparisons for each mode.
+Plain's current marketing claim gate passes against Chromium on a 20-URL corpus with 3 iterations per URL, using 60/60 paired successful URL/iteration comparisons. Full report: [benchmarks/approved/latest/comparison-marketing.md](benchmarks/approved/latest/comparison-marketing.md).
 
-Benchmark-backed claims from the latest run:
+Approved claims from the latest run:
 
-- Plain text-only downloaded 78% fewer bytes than Chromium: 104.1 KB vs 477.9 KB median transfer.
+- Plain text-only downloaded 77% fewer bytes than Chromium: 111.4 KB vs 487.8 KB median transfer.
 - Plain text-only made 95% fewer network requests than Chromium: 1 vs 19 median requests.
-- Plain text-only reached a rendered native document 60% sooner than Chromium full page load: 512ms vs 1.29s median.
-- Plain with images enabled downloaded 76% fewer bytes than Chromium: 115.6 KB vs 477.9 KB median transfer.
-- Plain with images enabled reached a rendered native document 61% sooner than Chromium full page load: 504ms vs 1.29s median.
+- Plain text-only reached a rendered native document 67% sooner than Chromium full page load: 399ms vs 1.22s median.
+- Plain text-only used 90% less resident memory than Chromium after load: 41.70 MB vs 407.00 MB median.
+- Plain with images enabled downloaded 77% fewer bytes than Chromium: 111.4 KB vs 487.8 KB median transfer.
+- Plain with images enabled reached a rendered native document 75% sooner than Chromium full page load: 310ms vs 1.22s median.
+- Plain with images enabled used 87% less resident memory than Chromium after load: 54.88 MB vs 407.00 MB median.
 - Plain executed 0 page JavaScript by design.
 
-Evidence captured 2026-05-22T13:10:24.038Z on macOS 26.3, arm64, Mac14,2, Chromium 148.0.7778.96.
+Evidence captured 2026-12-18T07:34:13.423Z on macOS 27.2.1, arm64, Mac16,8. These claims are generated from local benchmark evidence, not hand-written assumptions.
 <!-- plain-claims:end -->
 
 Plain's strongest durable claim is architectural: it executes 0 page JavaScript by design.

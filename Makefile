@@ -90,7 +90,7 @@ bench-claim-gate-smoke:
 bench-smoke: bench-plain bench-browser bench-compare bench-claim-gate-smoke
 
 bench-plain-marketing:
-	swift run PlainBench -- --urls $(MARKETING_URLS) --iterations $(MARKETING_ITERATIONS) --mode both --out benchmarks/results/plain-marketing.json
+	node benchmarks/run-isolated.mjs --urls $(MARKETING_URLS) --iterations $(MARKETING_ITERATIONS) --mode both --out benchmarks/results/plain-marketing.json
 
 bench-browser-marketing:
 	node benchmarks/browser-baseline.mjs --urls $(MARKETING_URLS) --iterations $(MARKETING_ITERATIONS) --browser $(BROWSER) --out benchmarks/results/browser-marketing.json

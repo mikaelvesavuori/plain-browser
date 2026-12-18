@@ -1,0 +1,295 @@
+{
+  "publishedAt": "2026-12-18T07:34:13.759Z",
+  "generatedAt": "2026-12-18T07:34:13.423Z",
+  "policy": {
+    "name": "marketing",
+    "label": "Marketing evidence",
+    "minUniqueUrls": 20,
+    "minIterations": 3,
+    "minSuccessRate": 0.95,
+    "maxReportAgeDays": 30,
+    "maxInputSkewHours": 24,
+    "requireEnvironment": true,
+    "requiredClaims": [
+      "text-only-bytes",
+      "text-only-requests",
+      "text-only-time",
+      "images-bytes",
+      "images-time",
+      "javascript"
+    ],
+    "claims": {
+      "text-only-bytes": {
+        "minReductionPercent": 50
+      },
+      "text-only-requests": {
+        "minReductionPercent": 50
+      },
+      "text-only-time": {
+        "minReductionPercent": 30
+      },
+      "text-only-memory": {
+        "minReductionPercent": 30
+      },
+      "images-bytes": {
+        "minReductionPercent": 30
+      },
+      "images-time": {
+        "minReductionPercent": 30
+      },
+      "images-memory": {
+        "minReductionPercent": 30
+      }
+    }
+  },
+  "approvedClaims": [
+    {
+      "label": "text-only-bytes",
+      "kind": "comparative",
+      "plainMode": "text-only",
+      "metric": "transfer-bytes",
+      "pairedEvidence": {
+        "uniqueUrlCount": 20,
+        "iterations": 3,
+        "totalRuns": 60,
+        "successfulRuns": 60,
+        "successRate": 1
+      },
+      "plainMedian": 111358.5,
+      "browserMedian": 487829.5,
+      "reductionPercent": 77.17265971000114,
+      "statement": "Across paired successful runs in this benchmark set, Plain text-only downloaded 77% fewer bytes than the 60-run Chromium baseline median.",
+      "basis": "Median Plain text-only transfer bytes vs median Chromium transfer bytes on matched successful URL/iteration pairs."
+    },
+    {
+      "label": "text-only-requests",
+      "kind": "comparative",
+      "plainMode": "text-only",
+      "metric": "request-count",
+      "pairedEvidence": {
+        "uniqueUrlCount": 20,
+        "iterations": 3,
+        "totalRuns": 60,
+        "successfulRuns": 60,
+        "successRate": 1
+      },
+      "plainMedian": 1,
+      "browserMedian": 18.5,
+      "reductionPercent": 94.5945945945946,
+      "statement": "Across paired successful runs in this benchmark set, Plain text-only made 95% fewer requests than the Chromium baseline median.",
+      "basis": "Median Plain text-only request count vs median Chromium request count on matched successful URL/iteration pairs."
+    },
+    {
+      "label": "text-only-time",
+      "kind": "comparative",
+      "plainMode": "text-only",
+      "metric": "load-render-time",
+      "pairedEvidence": {
+        "uniqueUrlCount": 20,
+        "iterations": 3,
+        "totalRuns": 60,
+        "successfulRuns": 60,
+        "successRate": 1
+      },
+      "plainMedian": 398.50747850000005,
+      "browserMedian": 1218.653374999998,
+      "reductionPercent": 67.29935790806793,
+      "statement": "Across paired successful runs in this benchmark set, Plain text-only reached a rendered native document 67% sooner than Chromium full page load.",
+      "basis": "Median Plain text-only load-to-native-document time vs median Chromium full page load time on matched successful URL/iteration pairs."
+    },
+    {
+      "label": "text-only-memory",
+      "kind": "comparative",
+      "plainMode": "text-only",
+      "metric": "resident-memory",
+      "pairedEvidence": {
+        "uniqueUrlCount": 20,
+        "iterations": 3,
+        "totalRuns": 60,
+        "successfulRuns": 60,
+        "successRate": 1
+      },
+      "plainMedian": 41697280,
+      "browserMedian": 407003136,
+      "reductionPercent": 89.75504699796711,
+      "statement": "Across paired successful runs in this benchmark set, Plain text-only used 90% less resident memory than Chromium after load.",
+      "basis": "Median Plain text-only resident memory after load vs median Chromium browser process-tree resident memory after load on matched successful URL/iteration pairs."
+    },
+    {
+      "label": "images-bytes",
+      "kind": "comparative",
+      "plainMode": "images",
+      "metric": "transfer-bytes",
+      "pairedEvidence": {
+        "uniqueUrlCount": 20,
+        "iterations": 3,
+        "totalRuns": 60,
+        "successfulRuns": 60,
+        "successRate": 1
+      },
+      "plainMedian": 111358.5,
+      "browserMedian": 487829.5,
+      "reductionPercent": 77.17265971000114,
+      "statement": "Across paired successful runs in this benchmark set, Plain with images downloaded 77% fewer bytes than the Chromium baseline median.",
+      "basis": "Median Plain image-mode transfer bytes vs median Chromium transfer bytes on matched successful URL/iteration pairs."
+    },
+    {
+      "label": "images-time",
+      "kind": "comparative",
+      "plainMode": "images",
+      "metric": "load-render-time",
+      "pairedEvidence": {
+        "uniqueUrlCount": 20,
+        "iterations": 3,
+        "totalRuns": 60,
+        "successfulRuns": 60,
+        "successRate": 1
+      },
+      "plainMedian": 309.978167,
+      "browserMedian": 1218.653374999998,
+      "reductionPercent": 74.56387736176413,
+      "statement": "Across paired successful runs in this benchmark set, Plain with images reached a rendered native document 75% sooner than Chromium full page load.",
+      "basis": "Median Plain image-mode load-to-native-document time vs median Chromium full page load time on matched successful URL/iteration pairs."
+    },
+    {
+      "label": "images-memory",
+      "kind": "comparative",
+      "plainMode": "images",
+      "metric": "resident-memory",
+      "pairedEvidence": {
+        "uniqueUrlCount": 20,
+        "iterations": 3,
+        "totalRuns": 60,
+        "successfulRuns": 60,
+        "successRate": 1
+      },
+      "plainMedian": 54878208,
+      "browserMedian": 407003136,
+      "reductionPercent": 86.5165147032184,
+      "statement": "Across paired successful runs in this benchmark set, Plain with images used 87% less resident memory than Chromium after load.",
+      "basis": "Median Plain image-mode resident memory after load vs median Chromium browser process-tree resident memory after load on matched successful URL/iteration pairs."
+    },
+    {
+      "label": "javascript",
+      "kind": "architectural",
+      "metric": "page-javascript-execution",
+      "statement": "Plain executed 0 page JavaScript by design.",
+      "basis": "Plain fetches HTML and renders a native document model without WebView execution."
+    }
+  ],
+  "evidence": {
+    "plain": {
+      "generatedAt": "2026-12-18T07:30:06.186Z",
+      "toolVersion": "1.0.0",
+      "iterations": 3,
+      "uniqueUrlCount": 20,
+      "totalRuns": 120,
+      "successfulRuns": 120,
+      "successRate": 1,
+      "modes": {
+        "text-only": {
+          "iterations": 3,
+          "uniqueUrlCount": 20,
+          "totalRuns": 60,
+          "successfulRuns": 60,
+          "successRate": 1
+        },
+        "images": {
+          "iterations": 3,
+          "uniqueUrlCount": 20,
+          "totalRuns": 60,
+          "successfulRuns": 60,
+          "successRate": 1
+        }
+      }
+    },
+    "browser": {
+      "browserName": "chromium",
+      "generatedAt": "2026-12-18T07:32:36.975Z",
+      "toolVersion": "0.1.0",
+      "iterations": 3,
+      "uniqueUrlCount": 20,
+      "totalRuns": 60,
+      "successfulRuns": 60,
+      "successRate": 1
+    },
+    "inputSkewHours": 0.04188583333333333,
+    "paired": {
+      "text-only": {
+        "uniqueUrlCount": 20,
+        "iterations": 3,
+        "totalRuns": 60,
+        "successfulRuns": 60,
+        "successRate": 1
+      },
+      "images": {
+        "uniqueUrlCount": 20,
+        "iterations": 3,
+        "totalRuns": 60,
+        "successfulRuns": 60,
+        "successRate": 1
+      }
+    }
+  },
+  "corpus": {
+    "uniqueUrlCount": 20,
+    "urls": [
+      "https://blog.rust-lang.org/",
+      "https://developer.mozilla.org/en-US/docs/Web/CSS",
+      "https://developer.mozilla.org/en-US/docs/Web/HTML",
+      "https://docs.python.org/3/tutorial/",
+      "https://en.wikipedia.org/wiki/Web_browser",
+      "https://en.wikipedia.org/wiki/World_Wide_Web",
+      "https://example.com",
+      "https://go.dev/blog/",
+      "https://web.dev/articles/fast",
+      "https://www.apple.com/newsroom/",
+      "https://www.cloudflare.com/learning/performance/why-site-speed-matters/",
+      "https://www.eff.org/deeplinks",
+      "https://www.kernel.org/doc/html/latest/process/howto.html",
+      "https://www.postgresql.org/docs/current/tutorial.html",
+      "https://www.rfc-editor.org/rfc/rfc9110.html",
+      "https://www.rust-lang.org/learn",
+      "https://www.sqlite.org/whentouse.html",
+      "https://www.swift.org/blog/",
+      "https://www.swift.org/documentation/",
+      "https://www.w3.org/TR/WCAG22/"
+    ],
+    "sha256": "19f73cf74d3b260f683a4c63f587fb88f11da2c547f73f017b70c09a4cc5bcb7"
+  },
+  "environment": {
+    "capturedAt": "2026-12-18T07:34:13.423Z",
+    "host": {
+      "os": "macOS",
+      "osVersion": "27.2.1",
+      "osBuild": "26B131",
+      "platform": "darwin",
+      "arch": "arm64",
+      "machineModel": "Mac16,8",
+      "cpuModel": "Apple M4 Pro",
+      "cpuCount": 12,
+      "totalMemoryBytes": 25769803776
+    },
+    "tooling": {
+      "nodeVersion": "v26.15.0",
+      "swiftVersion": "Apple Swift version 6.4.4 (swiftlang-6.4.4.3.6 clang-2100.5.3.3)\nTarget: arm64-apple-macosx27.2.0",
+      "browserName": "chromium",
+      "browserVersion": "148.0.7778.96"
+    },
+    "network": {
+      "activeInterfaceNames": [
+        "en0"
+      ]
+    },
+    "power": {
+      "batteryStatus": "Now drawing from 'Battery Power'\n -InternalBattery-0 (id=22937699)\t61%; discharging; 3:27 remaining present: true"
+    }
+  },
+  "sourceFiles": {
+    "comparison": "benchmarks/results/comparison-marketing.json",
+    "plain": "benchmarks/results/plain-marketing.json",
+    "browser": "benchmarks/results/browser-marketing.json",
+    "urls": "benchmarks/urls-marketing.txt",
+    "power": null
+  }
+}

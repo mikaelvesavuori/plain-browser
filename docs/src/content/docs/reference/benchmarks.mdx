@@ -14,7 +14,7 @@ The native Plain benchmark measures:
 - image fetch time and image bytes
 - request count from Plain's own fetch pipeline
 - CPU time consumed by the benchmark process
-- resident memory during the run
+- resident memory after each page, measured in an isolated process per (URL, iteration)
 - extraction quality and element/image counts
 
 The optional browser baseline measures:
@@ -97,7 +97,7 @@ The gate fails unless the comparison has:
 - at least 30% lower text-only and image-mode median load/render time for those respective speed claims
 - optional resident-memory claims approved only when both reports include memory samples and Plain shows at least 30% lower median resident memory after load
 
-The May 22, 2026 benchmark run supports byte, request, speed, and 0-page-JavaScript claims. Current benchmark-backed claims exclude resident-memory reduction claims because that run did not satisfy the memory policy threshold.
+The December 18, 2026 benchmark run supports byte, request, speed, memory, and 0-page-JavaScript claims, captured on macOS 27.2.1, arm64, Chromium 148.0.7778.96. Memory is measured per page in an isolated process per (URL, iteration) because a single-process sweep accumulates footprint across the whole suite and inflates later pages; earlier runs on older macOS/toolchain versions show the same artifact. Do not compare numbers across measurement methodologies.
 
 ## Power Measurement Gate
 

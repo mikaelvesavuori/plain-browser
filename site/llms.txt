@@ -25,11 +25,11 @@ Plain is not a full replacement for Safari, Chrome, Firefox, or other general-pu
 - Plain removes much of the ad-tech, tracking, embed, frame, and pop-up machinery around readable pages.
 - Page and image requests use ephemeral, cookie-free URLSession configurations.
 - Non-URL address-bar searches are sent to Mojeek instead of Google or another big-tech default.
-- In the latest benchmark comparison, Plain text-only downloaded 78% fewer bytes, made 95% fewer requests, and reached a native document 60% sooner than Chromium on the measured corpus.
-- In the same run, Plain with images downloaded 76% fewer bytes and reached a native document 61% sooner than Chromium.
-- Current benchmark-backed claims do not include resident-memory or energy reduction claims.
+- In the latest benchmark comparison, Plain text-only downloaded 77% fewer bytes, made 95% fewer requests, reached a native document 67% sooner, and used 90% less resident memory than Chromium on the measured corpus.
+- In the same run, Plain with images downloaded 77% fewer bytes, reached a native document 75% sooner, and used 87% less resident memory than Chromium.
+- Current benchmark-backed claims include byte, request, speed, resident-memory, and zero page-script execution claims; energy (power) claims require a separate superuser measurement.
 - The Apple silicon package measured as a 3.4 MB DMG, 2.9 MB zip, and 10 MB app bundle.
-- Current benchmark-backed claims were captured on May 22, 2026 against Chromium 148.0.7778.96 on a 20-URL corpus with 3 iterations per URL.
+- Current benchmark-backed claims were captured on December 18, 2026 on macOS 27.2.1, arm64, against Chromium 148.0.7778.96 on a 20-URL corpus with 3 iterations per URL.
 
 ## Product Boundary
 
