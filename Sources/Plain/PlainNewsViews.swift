@@ -36,6 +36,7 @@ struct PlainNewsView: View {
     @Binding var window: PlainNewsWindow
     @Binding var limitsResults: Bool
     @Binding var resultLimit: Int
+    @Binding var useAppleAI: Bool
     var digest: PlainNewsDigest?
     var progress: PlainNewsProgress?
     var errorMessage: String?
@@ -117,7 +118,7 @@ struct PlainNewsView: View {
                     .background(Color(nsColor: .controlBackgroundColor).opacity(0.62))
                     .overlay(alignment: .trailing) {
                         Rectangle()
-                            .fill(Color(nsColor: .separatorColor).opacity(0.45))
+                            .fill(PlainTheme.Stroke.hairline)
                             .frame(width: 1)
                     }
             }
@@ -157,10 +158,24 @@ struct PlainNewsView: View {
                 }
 
                 if let errorMessage {
-                    Label(errorMessage, systemImage: "exclamationmark.triangle")
-                        .font(.caption.weight(.medium))
-                        .foregroundStyle(.red)
-                        .fixedSize(horizontal: false, vertical: true)
+                    HStack(alignment: .center, spacing: 10) {
+                        Image(systemName: "exclamationmark.triangle")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(Color(nsColor: .systemRed))
+                        Text(errorMessage)
+                            .font(.caption.weight(.medium))
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .padding(12)
+                    .background(
+                        Color(nsColor: .systemRed).opacity(0.08),
+                        in: RoundedRectangle(cornerRadius: PlainTheme.Radius.small)
+                    )
+                    .overlay {
+                        RoundedRectangle(cornerRadius: PlainTheme.Radius.small)
+                            .stroke(Color(nsColor: .systemRed).opacity(0.18), lineWidth: 1)
+                    }
                 }
             }
             .padding(.horizontal, 18)
@@ -289,7 +304,7 @@ struct PlainNewsView: View {
 
                         Spacer()
 
-                        if hasRunSurface {
+                        if hasRunSurface && !isRunning {
                             Button {
                                 onClearDigest()
                             } label: {
@@ -297,7 +312,7 @@ struct PlainNewsView: View {
                             }
                             .buttonStyle(.borderless)
                             .help("Close digest")
-                            .hoverIconButton(size: 28, cornerRadius: 7, isDestructive: true)
+                            .hoverIconButton(size: 28, cornerRadius: PlainTheme.Radius.small, isDestructive: true)
                         }
 
                         if isRunning {
@@ -307,7 +322,7 @@ struct PlainNewsView: View {
                                 Label("Cancel", systemImage: "xmark.circle")
                             }
                             .buttonStyle(.bordered)
-                        } else {
+                        } else if digest == nil {
                             Button {
                                 onRun()
                             } label: {
@@ -466,11 +481,7 @@ struct PlainNewsView: View {
             }
         }
         .padding(14)
-        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 8))
-        .overlay {
-            RoundedRectangle(cornerRadius: 8)
-                .stroke(Color(nsColor: .separatorColor).opacity(0.38), lineWidth: 1)
-        }
+        .plainPanel()
     }
 
     private var resultLimitPanel: some View {
@@ -498,11 +509,7 @@ struct PlainNewsView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)
-        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 8))
-        .overlay {
-            RoundedRectangle(cornerRadius: 8)
-                .stroke(Color(nsColor: .separatorColor).opacity(0.38), lineWidth: 1)
-        }
+        .plainPanel()
     }
 
     private var interestsPanel: some View {
@@ -516,44 +523,58 @@ struct PlainNewsView: View {
                 .frame(minHeight: 76, maxHeight: 104)
                 .padding(8)
                 .background(Color(nsColor: .textBackgroundColor), in: RoundedRectangle(cornerRadius: 8))
+                .overlay(alignment: .topLeading) {
+                    if interestProfile.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                        Text("e.g. local AI, privacy, browser design")
+                            .font(.system(size: 13))
+                            .foregroundStyle(.tertiary)
+                            .padding(.top, 8)
+                            .padding(.leading, 12)
+                            .allowsHitTesting(false)
+                    }
+                }
                 .overlay {
                     RoundedRectangle(cornerRadius: 8)
-                        .stroke(Color(nsColor: .separatorColor).opacity(0.42), lineWidth: 1)
+                        .stroke(PlainTheme.Stroke.hairline, lineWidth: 1)
                 }
+
+            Text("Separate interests with commas or put each on its own line. With interests set and Apple AI on, Plain uses Apple's local AI for selection and summaries; otherwise it uses a fast local heuristic.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .padding(14)
-        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 8))
-        .overlay {
-            RoundedRectangle(cornerRadius: 8)
-                .stroke(Color(nsColor: .separatorColor).opacity(0.38), lineWidth: 1)
-        }
+        .plainPanel()
     }
 
     private var aiStatusPanel: some View {
-        HStack(alignment: .center, spacing: 12) {
-            Image(systemName: aiStatus.isAppleFoundationModelsAvailable ? "sparkles" : "function")
-                .font(.system(size: 15, weight: .semibold))
-                .foregroundStyle(aiStatus.isAppleFoundationModelsAvailable ? Color.accentColor : Color(nsColor: .secondaryLabelColor))
-                .frame(width: 28, height: 28)
-                .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 7))
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .center, spacing: 12) {
+                Image(systemName: aiStatus.isAppleFoundationModelsAvailable ? "sparkles" : "function")
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(aiStatus.isAppleFoundationModelsAvailable && useAppleAI ? Color.accentColor : Color(nsColor: .secondaryLabelColor))
+                    .frame(width: 28, height: 28)
+                    .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: PlainTheme.Radius.small))
 
-            VStack(alignment: .leading, spacing: 3) {
-                Text(aiStatus.title)
-                    .font(.subheadline.weight(.semibold))
-                Text(aiStatus.detail)
-                    .font(.caption.weight(.medium))
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(aiStatus.title)
+                        .font(.subheadline.weight(.semibold))
+                    Text(aiStatus.detail)
+                        .font(.caption.weight(.medium))
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+
+                Spacer()
             }
 
-            Spacer()
+            if aiStatus.isAppleFoundationModelsAvailable {
+                Toggle("Use Apple AI", isOn: $useAppleAI)
+                    .font(.subheadline.weight(.semibold))
+            }
         }
         .padding(14)
-        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 8))
-        .overlay {
-            RoundedRectangle(cornerRadius: 8)
-                .stroke(Color(nsColor: .separatorColor).opacity(0.38), lineWidth: 1)
-        }
+        .plainPanel()
     }
 
     private var runSummaryPanel: some View {
@@ -562,7 +583,7 @@ struct PlainNewsView: View {
                 .font(.system(size: 16, weight: .semibold))
                 .foregroundStyle(.secondary)
                 .frame(width: 28, height: 28)
-                .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 7))
+                .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: PlainTheme.Radius.small))
 
             VStack(alignment: .leading, spacing: 3) {
                 Text(newsWindowSummary(for: digest?.window ?? window))
@@ -581,11 +602,7 @@ struct PlainNewsView: View {
             Spacer()
         }
         .padding(14)
-        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 8))
-        .overlay {
-            RoundedRectangle(cornerRadius: 8)
-                .stroke(Color(nsColor: .separatorColor).opacity(0.38), lineWidth: 1)
-        }
+        .plainPanel()
     }
 
     private var digestSubtitle: String {
@@ -701,7 +718,7 @@ struct PlainNewsSourceRow: View {
             }
             .buttonStyle(.plain)
             .help("Remove")
-            .hoverIconButton(size: 26, cornerRadius: 7, isDestructive: true)
+            .hoverIconButton(size: 26, cornerRadius: PlainTheme.Radius.small, isDestructive: true)
         }
         .padding(.leading, 8)
         .padding(.trailing, 6)
@@ -709,7 +726,7 @@ struct PlainNewsSourceRow: View {
         .background(Color(nsColor: .textBackgroundColor), in: RoundedRectangle(cornerRadius: 8))
         .overlay {
             RoundedRectangle(cornerRadius: 8)
-                .stroke(Color(nsColor: .separatorColor).opacity(0.36), lineWidth: 1)
+                .stroke(PlainTheme.Stroke.hairline, lineWidth: 1)
         }
     }
 }
@@ -793,7 +810,7 @@ struct PlainNewsSourceSearchField: View {
         }
         .overlay {
             RoundedRectangle(cornerRadius: 8)
-                .stroke(Color(nsColor: .separatorColor).opacity(0.35), lineWidth: 1)
+                .stroke(PlainTheme.Stroke.hairline, lineWidth: 1)
         }
     }
 }
@@ -817,13 +834,13 @@ struct PlainNewsCategoryButton: View {
             .padding(.horizontal, 8)
             .padding(.vertical, 5)
             .background(
-                isSelected ? Color.accentColor.opacity(0.14) : Color(nsColor: .textBackgroundColor).opacity(0.8),
-                in: RoundedRectangle(cornerRadius: 7)
+                isSelected ? PlainTheme.Tint.chipActive : Color(nsColor: .textBackgroundColor).opacity(0.8),
+                in: RoundedRectangle(cornerRadius: PlainTheme.Radius.small)
             )
             .overlay {
-                RoundedRectangle(cornerRadius: 7)
+                RoundedRectangle(cornerRadius: PlainTheme.Radius.small)
                     .stroke(
-                        isSelected ? Color.accentColor.opacity(0.24) : Color(nsColor: .separatorColor).opacity(0.34),
+                        isSelected ? Color.accentColor.opacity(0.24) : PlainTheme.Stroke.hairline,
                         lineWidth: 1
                     )
             }
@@ -860,7 +877,7 @@ struct PlainNewsCategoryChips: View {
                 .foregroundStyle(.secondary)
                 .padding(.horizontal, 5)
                 .padding(.vertical, 2)
-                .background(Color(nsColor: .controlBackgroundColor).opacity(0.9), in: RoundedRectangle(cornerRadius: 5))
+                .background(Color(nsColor: .controlBackgroundColor).opacity(0.9), in: RoundedRectangle(cornerRadius: PlainTheme.Radius.tiny))
             }
 
             if categories.count > limit {
@@ -1026,11 +1043,7 @@ struct PlainNewsProgressView: View {
             ProgressView(value: progressValue)
         }
         .padding(14)
-        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 8))
-        .overlay {
-            RoundedRectangle(cornerRadius: 8)
-                .stroke(Color(nsColor: .separatorColor).opacity(0.38), lineWidth: 1)
-        }
+        .plainPanel()
     }
 
     private var progressText: String {
@@ -1057,7 +1070,7 @@ struct PlainNewsDonePanel: View {
                 .font(.system(size: 16, weight: .semibold))
                 .foregroundStyle(.secondary)
                 .frame(width: 28, height: 28)
-                .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 7))
+                .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: PlainTheme.Radius.small))
 
             VStack(alignment: .leading, spacing: 3) {
                 Text("You're all done with the news.")
@@ -1075,11 +1088,7 @@ struct PlainNewsDonePanel: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(nsColor: .controlBackgroundColor).opacity(0.55), in: RoundedRectangle(cornerRadius: 8))
-        .overlay {
-            RoundedRectangle(cornerRadius: 8)
-                .stroke(Color(nsColor: .separatorColor).opacity(0.38), lineWidth: 1)
-        }
+        .plainPanel()
     }
 }
 
@@ -1097,10 +1106,6 @@ struct PlainNewsEmptyPanel: View {
         }
         .foregroundStyle(.secondary)
         .padding(18)
-        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 8))
-        .overlay {
-            RoundedRectangle(cornerRadius: 8)
-                .stroke(Color(nsColor: .separatorColor).opacity(0.35), lineWidth: 1)
-        }
+        .plainPanel()
     }
 }

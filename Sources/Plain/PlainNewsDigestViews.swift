@@ -265,12 +265,12 @@ private struct PlainNewsDigestRow: View {
                         .font(.caption.weight(.bold))
                         .foregroundStyle(presentedItem.isSavedForLater ? Color.green : Color(nsColor: .secondaryLabelColor))
                         .frame(width: 28, height: 28)
-                        .background(Color(nsColor: .textBackgroundColor).opacity(0.86), in: RoundedRectangle(cornerRadius: 7))
+                        .background(Color(nsColor: .textBackgroundColor).opacity(0.86), in: RoundedRectangle(cornerRadius: PlainTheme.Radius.small))
                 }
                 .buttonStyle(.plain)
                 .disabled(presentedItem.isSavedForLater)
                 .help(presentedItem.isSavedForLater ? "Saved to Later" : "Save to Later")
-                .hoverIconButton(size: 28, cornerRadius: 7)
+                .hoverIconButton(size: 28, cornerRadius: PlainTheme.Radius.small)
 
                 Button {
                     onOpen()
@@ -279,11 +279,11 @@ private struct PlainNewsDigestRow: View {
                         .font(.caption.weight(.bold))
                         .foregroundStyle(.secondary)
                         .frame(width: 28, height: 28)
-                        .background(Color(nsColor: .textBackgroundColor).opacity(0.86), in: RoundedRectangle(cornerRadius: 7))
+                        .background(Color(nsColor: .textBackgroundColor).opacity(0.86), in: RoundedRectangle(cornerRadius: PlainTheme.Radius.small))
                 }
                 .buttonStyle(.plain)
                 .help("Open")
-                .hoverIconButton(size: 28, cornerRadius: 7)
+                .hoverIconButton(size: 28, cornerRadius: PlainTheme.Radius.small)
             }
             .padding(.top, 1)
         }
@@ -295,7 +295,7 @@ private struct PlainNewsDigestRow: View {
         )
         .overlay {
             RoundedRectangle(cornerRadius: 8)
-                .stroke(Color(nsColor: .separatorColor).opacity(isHovering ? 0.6 : 0.38), lineWidth: 1)
+                .stroke((isHovering ? PlainTheme.Stroke.strong : PlainTheme.Stroke.hairline), lineWidth: 1)
         }
         .shadow(color: .black.opacity(isHovering ? 0.06 : 0), radius: 10, y: 4)
         .onHover { isHovering = $0 }

@@ -9,6 +9,7 @@ struct BrowserView: View {
     @AppStorage("Plain.ReaderTextSize") private var readerTextSizeRawValue = ReaderTextSize.medium.rawValue
     @AppStorage("Plain.HasSeenWelcome") private var hasSeenWelcome = false
     @Environment(\.colorScheme) private var systemColorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @FocusState private var isAddressFocused: Bool
     @FocusState private var isFindFocused: Bool
     @State private var swipeFeedback: NavigationSwipeDirection?
@@ -99,7 +100,7 @@ struct BrowserView: View {
     }
 
     private var toolbarAnimation: Animation {
-        .spring(response: 0.22, dampingFraction: 0.88)
+        reduceMotion ? .easeOut(duration: 0.01) : .spring(response: 0.22, dampingFraction: 0.88)
     }
 
     private let toolbarContentInset: CGFloat = 58
@@ -227,9 +228,9 @@ struct BrowserView: View {
             .padding(.top, toolbarContentInset)
             .padding(.trailing, 16)
         }
-        .animation(.easeOut(duration: 0.16), value: viewModel.statusMessage)
-        .animation(.easeOut(duration: 0.16), value: viewModel.updateNotice)
-        .animation(.easeOut(duration: 0.16), value: isFindPresented)
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.16), value: viewModel.statusMessage)
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.16), value: viewModel.updateNotice)
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.16), value: isFindPresented)
         .animation(toolbarAnimation, value: isToolbarVisible)
         .background(
             EscapeKeyMonitor(isEnabled: isAddressFocused || isFindFocused) {
@@ -318,7 +319,7 @@ struct BrowserView: View {
             .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 8))
             .overlay {
                 RoundedRectangle(cornerRadius: 8)
-                    .stroke(Color(nsColor: .separatorColor).opacity(0.55), lineWidth: 1)
+                    .stroke(PlainTheme.Stroke.strong, lineWidth: 1)
             }
 
             HStack(spacing: 4) {
@@ -524,7 +525,7 @@ struct BrowserView: View {
         .overlay(alignment: .bottom) {
             if !isShowingNews {
                 Rectangle()
-                    .fill(Color(nsColor: .separatorColor).opacity(0.5))
+                    .fill(PlainTheme.Stroke.strong)
                     .frame(height: 1)
             }
         }
@@ -581,12 +582,7 @@ struct BrowserView: View {
         .padding(.trailing, 7)
         .padding(.vertical, 7)
         .frame(width: 390)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 10))
-        .overlay {
-            RoundedRectangle(cornerRadius: 10)
-                .stroke(Color(nsColor: .separatorColor).opacity(0.55), lineWidth: 1)
-        }
-        .shadow(color: .black.opacity(0.16), radius: 14, y: 5)
+        .plainFloating()
     }
 
     private var findStatusText: String {
@@ -629,13 +625,13 @@ struct BrowserView: View {
                 viewModel.loadAddress()
             } label: {
                 ZStack {
-                    RoundedRectangle(cornerRadius: 6)
-                        .fill(Color.accentColor.opacity(0.12))
+                    RoundedRectangle(cornerRadius: PlainTheme.Radius.tiny)
+                        .fill(PlainTheme.Tint.chip)
                     Image(systemName: "arrow.right")
                         .font(.system(size: 13, weight: .semibold))
                 }
                 .frame(width: 28, height: 28)
-                .contentShape(RoundedRectangle(cornerRadius: 6))
+                .contentShape(RoundedRectangle(cornerRadius: PlainTheme.Radius.tiny))
             }
             .buttonStyle(.plain)
             .help("Load")
@@ -647,7 +643,7 @@ struct BrowserView: View {
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 8))
         .overlay {
             RoundedRectangle(cornerRadius: 8)
-                .stroke(Color(nsColor: .separatorColor).opacity(0.55), lineWidth: 1)
+                .stroke(PlainTheme.Stroke.strong, lineWidth: 1)
         }
     }
 
@@ -708,6 +704,7 @@ struct BrowserView: View {
                 window: $viewModel.newsWindow,
                 limitsResults: $viewModel.newsLimitsResults,
                 resultLimit: $viewModel.newsResultLimit,
+                useAppleAI: $viewModel.newsUseAppleAI,
                 digest: viewModel.newsDigest,
                 progress: viewModel.newsProgress,
                 errorMessage: viewModel.newsErrorMessage,
@@ -1122,7 +1119,7 @@ struct BrowserView: View {
     }
 
     private func flashSwipeFeedback(_ direction: NavigationSwipeDirection) {
-        withAnimation(.spring(response: 0.22, dampingFraction: 0.78)) {
+        withAnimation(reduceMotion ? nil : .spring(response: 0.22, dampingFraction: 0.78)) {
             swipeFeedback = direction
         }
 
@@ -1130,7 +1127,7 @@ struct BrowserView: View {
             try? await Task.sleep(for: .milliseconds(620))
             await MainActor.run {
                 if swipeFeedback == direction {
-                    withAnimation(.easeOut(duration: 0.16)) {
+                    withAnimation(reduceMotion ? nil : .easeOut(duration: 0.16)) {
                         swipeFeedback = nil
                     }
                 }
@@ -1166,7 +1163,7 @@ private struct FloatingQuoteSelectionPanel: View {
             }
             .buttonStyle(.plain)
             .help("Cancel Quote Selection")
-            .hoverIconButton(size: 28, cornerRadius: 7, isDestructive: true)
+            .hoverIconButton(size: 28, cornerRadius: PlainTheme.Radius.small, isDestructive: true)
 
             Button {
                 onSave()
@@ -1180,11 +1177,6 @@ private struct FloatingQuoteSelectionPanel: View {
         .padding(.leading, 14)
         .padding(.trailing, 8)
         .padding(.vertical, 8)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 8))
-        .overlay {
-            RoundedRectangle(cornerRadius: 8)
-                .stroke(Color(nsColor: .separatorColor).opacity(0.55), lineWidth: 1)
-        }
-        .shadow(color: .black.opacity(0.14), radius: 16, y: 6)
+        .plainFloating()
     }
 }

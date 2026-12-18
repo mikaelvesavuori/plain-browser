@@ -30,8 +30,8 @@ make package-fast
 Publish a versioned GitHub Release with:
 
 ```sh
-git tag v1.1.7
-git push origin v1.1.7
+git tag v1.2.0
+git push origin v1.2.0
 ```
 
 The release workflow builds the app on macOS, derives `CFBundleShortVersionString` and artifact names from the tag, and uploads the `.dmg`, `.zip`, and `SHA256SUMS.txt` as release assets.
@@ -85,6 +85,9 @@ This does not change Plain's product privacy model. It changes macOS trust and i
 - Quotes with search, notes, tags, source links, copy, and Markdown export
 - reader read-time estimate and progress line
 - Plain News source library, custom sources, local digest generation, source/time organization, and save-to-Later support
+- Use Apple AI toggle for Plain News local article selection and summaries (requires an interest list; falls back to the fast local heuristic)
+- Plain News fetches sources and article pages concurrently, with connection and TLS reuse across requests
+- unified design language (shared panel, floating chrome, radius, and typography tokens) across the reader, Plain News, and browser chrome
 - find in page
 - reader text scaling and serif/sans font switching
 - light/dark/system appearance controls

@@ -268,6 +268,7 @@ struct PlainNewsStore {
     private let windowKey = "Plain.News.Window"
     private let limitsResultsKey = "Plain.News.LimitsResults"
     private let resultLimitKey = "Plain.News.ResultLimit"
+    private let useAppleAIKey = "Plain.News.UseAppleAI"
 
     func loadSources() -> [PlainNewsSource] {
         guard let data = UserDefaults.standard.data(forKey: sourcesKey) else {
@@ -336,6 +337,17 @@ struct PlainNewsStore {
 
     func saveResultLimit(_ value: Int) {
         UserDefaults.standard.set(clampedResultLimit(value), forKey: resultLimitKey)
+    }
+
+    func loadUseAppleAI() -> Bool {
+        guard UserDefaults.standard.object(forKey: useAppleAIKey) != nil else {
+            return true
+        }
+        return UserDefaults.standard.bool(forKey: useAppleAIKey)
+    }
+
+    func saveUseAppleAI(_ value: Bool) {
+        UserDefaults.standard.set(value, forKey: useAppleAIKey)
     }
 
     private func clampedResultLimit(_ value: Int) -> Int {

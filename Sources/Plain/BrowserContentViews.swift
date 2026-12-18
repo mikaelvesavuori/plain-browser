@@ -168,8 +168,8 @@ struct PlainNewsStartRow: View {
         } label: {
             HStack(spacing: 12) {
                 ZStack {
-                    RoundedRectangle(cornerRadius: 7)
-                        .fill(Color.accentColor.opacity(0.1))
+                    RoundedRectangle(cornerRadius: PlainTheme.Radius.small)
+                        .fill(PlainTheme.Tint.chip)
                     Image(systemName: "newspaper")
                         .font(.system(size: 15, weight: .semibold))
                         .foregroundStyle(.tint)
@@ -198,7 +198,7 @@ struct PlainNewsStartRow: View {
         .background(Color(nsColor: .controlBackgroundColor).opacity(0.72), in: RoundedRectangle(cornerRadius: 8))
         .overlay {
             RoundedRectangle(cornerRadius: 8)
-                .stroke(Color(nsColor: .separatorColor).opacity(0.38), lineWidth: 1)
+                .stroke(PlainTheme.Stroke.hairline, lineWidth: 1)
         }
         .pointingHandCursor()
     }
@@ -221,8 +221,8 @@ struct QuoteLibraryStartRow: View {
         } label: {
             HStack(spacing: 12) {
                 ZStack {
-                    RoundedRectangle(cornerRadius: 7)
-                        .fill(Color.accentColor.opacity(0.1))
+                    RoundedRectangle(cornerRadius: PlainTheme.Radius.small)
+                        .fill(PlainTheme.Tint.chip)
                     Image(systemName: "quote.bubble")
                         .font(.system(size: 15, weight: .semibold))
                         .foregroundStyle(.tint)
@@ -251,7 +251,7 @@ struct QuoteLibraryStartRow: View {
         .background(Color(nsColor: .controlBackgroundColor).opacity(0.72), in: RoundedRectangle(cornerRadius: 8))
         .overlay {
             RoundedRectangle(cornerRadius: 8)
-                .stroke(Color(nsColor: .separatorColor).opacity(0.38), lineWidth: 1)
+                .stroke(PlainTheme.Stroke.hairline, lineWidth: 1)
         }
         .pointingHandCursor()
     }
@@ -394,7 +394,7 @@ struct LibrarySearchField: View {
         .background(Color(nsColor: .controlBackgroundColor).opacity(0.72), in: RoundedRectangle(cornerRadius: 8))
         .overlay {
             RoundedRectangle(cornerRadius: 8)
-                .stroke(Color(nsColor: .separatorColor).opacity(0.38), lineWidth: 1)
+                .stroke(PlainTheme.Stroke.hairline, lineWidth: 1)
         }
     }
 }
@@ -422,11 +422,7 @@ struct EmptyFilteredLibraryView: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 8))
-        .overlay {
-            RoundedRectangle(cornerRadius: 8)
-                .stroke(Color(nsColor: .separatorColor).opacity(0.35), lineWidth: 1)
-        }
+        .plainPanel()
     }
 }
 
@@ -435,7 +431,7 @@ struct EmptyQuotesLibraryView: View {
         VStack(alignment: .leading, spacing: 14) {
             ZStack {
                 RoundedRectangle(cornerRadius: 8)
-                    .fill(Color.accentColor.opacity(0.1))
+                    .fill(PlainTheme.Tint.chip)
                 Image(systemName: "quote.bubble")
                     .font(.system(size: 22, weight: .semibold))
                     .foregroundStyle(.tint)
@@ -454,11 +450,7 @@ struct EmptyQuotesLibraryView: View {
         }
         .padding(24)
         .frame(maxWidth: .infinity, minHeight: 176, alignment: .leading)
-        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 8))
-        .overlay {
-            RoundedRectangle(cornerRadius: 8)
-                .stroke(Color(nsColor: .separatorColor).opacity(0.35), lineWidth: 1)
-        }
+        .plainPanel()
     }
 }
 
@@ -489,14 +481,14 @@ struct PlainMarkView: View {
     private var fallbackMark: some View {
         ZStack {
             RoundedRectangle(cornerRadius: 8)
-                .fill(Color.accentColor.opacity(0.12))
+                .fill(PlainTheme.Tint.chip)
             Image(systemName: "doc.text.magnifyingglass")
                 .font(.system(size: iconSize, weight: .semibold))
                 .foregroundStyle(.tint)
         }
         .overlay {
             RoundedRectangle(cornerRadius: 8)
-                .stroke(Color.accentColor.opacity(0.18), lineWidth: 1)
+                .stroke(PlainTheme.Stroke.accent, lineWidth: 1)
         }
     }
 
@@ -559,15 +551,11 @@ struct FirstRunPlainNote: View {
             }
             .buttonStyle(.plain)
             .help("Dismiss")
-            .hoverIconButton(size: 26, cornerRadius: 7)
-            .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 7))
+            .hoverIconButton(size: 26, cornerRadius: PlainTheme.Radius.small)
+            .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: PlainTheme.Radius.small))
         }
         .padding(14)
-        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 8))
-        .overlay {
-            RoundedRectangle(cornerRadius: 8)
-                .stroke(Color.accentColor.opacity(0.2), lineWidth: 1)
-        }
+        .plainPanel()
     }
 }
 
@@ -576,7 +564,7 @@ struct EmptyRecentView: View {
         VStack(alignment: .leading, spacing: 14) {
             ZStack {
                 RoundedRectangle(cornerRadius: 8)
-                    .fill(Color.accentColor.opacity(0.1))
+                    .fill(PlainTheme.Tint.chip)
                 Image(systemName: "magnifyingglass")
                     .font(.system(size: 22, weight: .semibold))
                     .foregroundStyle(.tint)
@@ -595,11 +583,7 @@ struct EmptyRecentView: View {
         }
         .padding(24)
         .frame(maxWidth: .infinity, minHeight: 176, alignment: .leading)
-        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 8))
-        .overlay {
-            RoundedRectangle(cornerRadius: 8)
-                .stroke(Color(nsColor: .separatorColor).opacity(0.38), lineWidth: 1)
-        }
+        .plainPanel()
     }
 }
 
@@ -615,8 +599,8 @@ struct RecentPageRow: View {
         } label: {
             HStack(spacing: 12) {
                 ZStack {
-                    RoundedRectangle(cornerRadius: 7)
-                        .fill(Color.accentColor.opacity(0.1))
+                    RoundedRectangle(cornerRadius: PlainTheme.Radius.small)
+                        .fill(PlainTheme.Tint.chip)
                     Image(systemName: "doc.text")
                         .font(.system(size: 15, weight: .semibold))
                         .foregroundStyle(.tint)
@@ -650,7 +634,7 @@ struct RecentPageRow: View {
         .background(rowBackground, in: RoundedRectangle(cornerRadius: 8))
         .overlay {
             RoundedRectangle(cornerRadius: 8)
-                .stroke(Color(nsColor: .separatorColor).opacity(isHovering ? 0.6 : 0.38), lineWidth: 1)
+                .stroke((isHovering ? PlainTheme.Stroke.strong : PlainTheme.Stroke.hairline), lineWidth: 1)
         }
         .shadow(color: .black.opacity(isHovering ? 0.06 : 0), radius: 10, y: 4)
         .pointingHandCursor()
@@ -682,8 +666,8 @@ struct LaterPageRow: View {
                 } label: {
                     HStack(spacing: 12) {
                         ZStack {
-                            RoundedRectangle(cornerRadius: 7)
-                                .fill(Color.accentColor.opacity(0.1))
+                            RoundedRectangle(cornerRadius: PlainTheme.Radius.small)
+                                .fill(PlainTheme.Tint.chip)
                             Image(systemName: "bookmark")
                                 .font(.system(size: 15, weight: .semibold))
                                 .foregroundStyle(.tint)
@@ -732,7 +716,7 @@ struct LaterPageRow: View {
                 }
                 .buttonStyle(.plain)
                 .help("Remove from Later")
-                .hoverIconButton(size: 28, cornerRadius: 7, isDestructive: true)
+                .hoverIconButton(size: 28, cornerRadius: PlainTheme.Radius.small, isDestructive: true)
                 .padding(.trailing, 8)
             }
 
@@ -750,7 +734,7 @@ struct LaterPageRow: View {
         .background(rowBackground, in: RoundedRectangle(cornerRadius: 8))
         .overlay {
             RoundedRectangle(cornerRadius: 8)
-                .stroke(Color(nsColor: .separatorColor).opacity(isHovering ? 0.6 : 0.38), lineWidth: 1)
+                .stroke((isHovering ? PlainTheme.Stroke.strong : PlainTheme.Stroke.hairline), lineWidth: 1)
         }
         .shadow(color: .black.opacity(isHovering ? 0.06 : 0), radius: 10, y: 4)
         .onHover { isHovering = $0 }
@@ -809,7 +793,7 @@ struct QuoteSourceGroupView: View {
                 }
                 .buttonStyle(.plain)
                 .help("Open Source")
-                .hoverIconButton(size: 28, cornerRadius: 7)
+                .hoverIconButton(size: 28, cornerRadius: PlainTheme.Radius.small)
             }
 
             VStack(spacing: 8) {
@@ -829,7 +813,7 @@ struct QuoteSourceGroupView: View {
         .background(Color(nsColor: .controlBackgroundColor).opacity(0.58), in: RoundedRectangle(cornerRadius: 8))
         .overlay {
             RoundedRectangle(cornerRadius: 8)
-                .stroke(Color(nsColor: .separatorColor).opacity(0.38), lineWidth: 1)
+                .stroke(PlainTheme.Stroke.hairline, lineWidth: 1)
         }
     }
 }
@@ -841,7 +825,7 @@ struct LaterProgressBar: View {
         GeometryReader { proxy in
             ZStack(alignment: .leading) {
                 RoundedRectangle(cornerRadius: 2)
-                    .fill(Color(nsColor: .separatorColor).opacity(0.32))
+                    .fill(PlainTheme.Stroke.hairline)
                 RoundedRectangle(cornerRadius: 2)
                     .fill(Color.accentColor.opacity(0.55))
                     .frame(width: max(0, proxy.size.width * LaterItem.clampedProgress(progress)))
@@ -895,11 +879,11 @@ struct LibraryTagEditor: View {
             }
             .buttonStyle(.plain)
             .help(tags.isEmpty ? "Add Tags" : "Edit Tags")
-            .hoverIconButton(size: 24, cornerRadius: 6)
+            .hoverIconButton(size: 24, cornerRadius: PlainTheme.Radius.tiny)
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 6)
-        .background(Color(nsColor: .textBackgroundColor).opacity(0.62), in: RoundedRectangle(cornerRadius: 7))
+        .background(Color(nsColor: .textBackgroundColor).opacity(0.62), in: RoundedRectangle(cornerRadius: PlainTheme.Radius.small))
     }
 
     private var editRow: some View {
@@ -919,7 +903,7 @@ struct LibraryTagEditor: View {
             }
             .buttonStyle(.plain)
             .help("Save Tags")
-            .hoverIconButton(size: 24, cornerRadius: 6)
+            .hoverIconButton(size: 24, cornerRadius: PlainTheme.Radius.tiny)
 
             Button {
                 text = tags.joined(separator: ", ")
@@ -930,11 +914,11 @@ struct LibraryTagEditor: View {
             }
             .buttonStyle(.plain)
             .help("Cancel")
-            .hoverIconButton(size: 24, cornerRadius: 6)
+            .hoverIconButton(size: 24, cornerRadius: PlainTheme.Radius.tiny)
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 6)
-        .background(Color(nsColor: .textBackgroundColor).opacity(0.62), in: RoundedRectangle(cornerRadius: 7))
+        .background(Color(nsColor: .textBackgroundColor).opacity(0.62), in: RoundedRectangle(cornerRadius: PlainTheme.Radius.small))
     }
 
     private func save() {
@@ -1022,7 +1006,7 @@ struct QuoteReadingCard: View {
                         .background(Color(nsColor: .controlBackgroundColor).opacity(0.64), in: RoundedRectangle(cornerRadius: 8))
                         .overlay {
                             RoundedRectangle(cornerRadius: 8)
-                                .stroke(Color(nsColor: .separatorColor).opacity(0.34), lineWidth: 1)
+                                .stroke(PlainTheme.Stroke.hairline, lineWidth: 1)
                         }
 
                     HStack {
@@ -1074,7 +1058,7 @@ struct QuoteReadingCard: View {
                 }
                 .buttonStyle(.plain)
                 .help("Copy Quote")
-                .hoverIconButton(size: 26, cornerRadius: 7)
+                .hoverIconButton(size: 26, cornerRadius: PlainTheme.Radius.small)
 
                 Button {
                     onOpenSource()
@@ -1086,7 +1070,7 @@ struct QuoteReadingCard: View {
                 }
                 .buttonStyle(.plain)
                 .help("Open Source")
-                .hoverIconButton(size: 26, cornerRadius: 7)
+                .hoverIconButton(size: 26, cornerRadius: PlainTheme.Radius.small)
 
                 Button {
                     onRemove()
@@ -1098,7 +1082,7 @@ struct QuoteReadingCard: View {
                 }
                 .buttonStyle(.plain)
                 .help("Remove Quote")
-                .hoverIconButton(size: 26, cornerRadius: 7, isDestructive: true)
+                .hoverIconButton(size: 26, cornerRadius: PlainTheme.Radius.small, isDestructive: true)
             }
         }
         .padding(.horizontal, 22)
@@ -1110,7 +1094,7 @@ struct QuoteReadingCard: View {
         )
         .overlay {
             RoundedRectangle(cornerRadius: 8)
-                .stroke(Color(nsColor: .separatorColor).opacity(isHovering ? 0.46 : 0.24), lineWidth: 1)
+                .stroke((isHovering ? PlainTheme.Stroke.strong : PlainTheme.Stroke.hairline), lineWidth: 1)
         }
         .onHover { isHovering = $0 }
         .onAppear {
@@ -1181,7 +1165,7 @@ struct QuoteTagChips: View {
                     .foregroundStyle(.secondary)
                     .padding(.horizontal, 5)
                     .padding(.vertical, 2)
-                    .background(Color(nsColor: .controlBackgroundColor).opacity(0.82), in: RoundedRectangle(cornerRadius: 5))
+                    .background(Color(nsColor: .controlBackgroundColor).opacity(0.82), in: RoundedRectangle(cornerRadius: PlainTheme.Radius.tiny))
             }
 
             if tags.count > 4 {
@@ -1277,11 +1261,7 @@ struct LaterPopoverPanel: View {
                 }
                 .frame(maxWidth: .infinity, minHeight: 112, alignment: .leading)
                 .padding(14)
-                .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 8))
-                .overlay {
-                    RoundedRectangle(cornerRadius: 8)
-                        .stroke(Color(nsColor: .separatorColor).opacity(0.35), lineWidth: 1)
-                }
+                .plainPanel()
             } else if filteredItems.isEmpty {
                 EmptyFilteredLibraryView(
                     title: "No matching items",
@@ -1367,7 +1347,7 @@ struct LaterPopoverRow: View {
                 }
                 .buttonStyle(.plain)
                 .help("Remove from Later")
-                .hoverIconButton(size: 26, cornerRadius: 7, isDestructive: true)
+                .hoverIconButton(size: 26, cornerRadius: PlainTheme.Radius.small, isDestructive: true)
             }
 
             LaterProgressBar(progress: item.readingProgress)
@@ -1385,7 +1365,7 @@ struct LaterPopoverRow: View {
         )
         .overlay {
             RoundedRectangle(cornerRadius: 8)
-                .stroke(Color(nsColor: .separatorColor).opacity(isHovering ? 0.58 : 0.36), lineWidth: 1)
+                .stroke((isHovering ? PlainTheme.Stroke.strong : PlainTheme.Stroke.hairline), lineWidth: 1)
         }
         .onHover { isHovering = $0 }
         .onAppear {
@@ -1433,7 +1413,7 @@ struct FailureView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
             ZStack {
-                RoundedRectangle(cornerRadius: 8)
+                RoundedRectangle(cornerRadius: PlainTheme.Radius.small)
                     .fill(Color.red.opacity(0.1))
                 Image(systemName: "exclamationmark.triangle")
                     .font(.system(size: 24, weight: .semibold))

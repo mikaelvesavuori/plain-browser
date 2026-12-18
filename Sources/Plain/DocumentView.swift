@@ -3,6 +3,8 @@ import PlainCore
 import SwiftUI
 
 struct DocumentView: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     var document: DocumentModel
     var showsImages: Bool
     var readerSettings: ReaderDisplaySettings
@@ -101,7 +103,7 @@ struct DocumentView: View {
                     return
                 }
 
-                withAnimation(.easeInOut(duration: 0.18)) {
+                withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.18)) {
                     proxy.scrollTo(target, anchor: .center)
                 }
             }
@@ -166,44 +168,63 @@ struct DocumentView: View {
 
     private var metadata: some View {
         ViewThatFits(in: .horizontal) {
-            metadataChips
+            metadataLine
             ScrollView(.horizontal, showsIndicators: false) {
-                metadataChips
+                metadataLine
             }
         }
-        .font(.caption)
-        .foregroundStyle(.secondary)
+        .lineLimit(1)
     }
 
-    private var metadataChips: some View {
+    private var metadataLine: some View {
         HStack(spacing: 8) {
-            MetadataChip(text: "\(estimatedReadingMinutes) min read", systemName: "clock")
+            metadataPart("\(estimatedReadingMinutes) MIN READ", systemName: "clock")
 
             if let siteName = document.siteName {
-                MetadataChip(text: siteName, systemName: "building.2")
+                metadataDot
+                metadataPart(siteName.uppercased(), systemName: "building.2")
             }
 
             if let author = document.author {
-                MetadataChip(text: author, systemName: "person")
+                metadataDot
+                metadataPart(author.uppercased(), systemName: "person")
             }
 
             if let publishedAt = document.publishedAt {
-                MetadataChip(
-                    text: publishedAt.formatted(date: .abbreviated, time: .omitted),
+                metadataDot
+                metadataPart(
+                    publishedAt.formatted(date: .abbreviated, time: .omitted).uppercased(),
                     systemName: "calendar"
                 )
             }
 
             if document.extractionQuality == .fallback {
-                MetadataChip(text: "Simplified fallback", systemName: "wand.and.stars")
+                metadataDot
+                metadataPart("SIMPLIFIED FALLBACK", systemName: "wand.and.stars")
             } else if document.extractionQuality == .weak {
-                MetadataChip(text: "Low-confidence extraction", systemName: "exclamationmark.triangle")
+                metadataDot
+                metadataPart("LOW-CONFIDENCE EXTRACTION", systemName: "exclamationmark.triangle")
             }
 
             if !showsImages, !document.images.isEmpty {
-                MetadataChip(text: "Images hidden", systemName: "photo")
+                metadataDot
+                metadataPart("IMAGES HIDDEN", systemName: "photo")
             }
         }
+    }
+
+    private func metadataPart(_ text: String, systemName: String) -> some View {
+        Label(text, systemImage: systemName)
+            .labelStyle(.titleAndIcon)
+            .font(.caption2.weight(.semibold))
+            .tracking(0.7)
+            .foregroundStyle(.secondary)
+    }
+
+    private var metadataDot: some View {
+        Text("·")
+            .font(.caption2.weight(.bold))
+            .foregroundStyle(.tertiary)
     }
 }
 
@@ -233,7 +254,7 @@ private struct ReaderProgressLine: View {
         GeometryReader { proxy in
             ZStack(alignment: .leading) {
                 Rectangle()
-                    .fill(Color(nsColor: .separatorColor).opacity(0.18))
+                    .fill(PlainTheme.Stroke.hairline)
                 Rectangle()
                     .fill(Color.accentColor.opacity(0.62))
                     .frame(width: proxy.size.width * min(1, max(0, progress)))
@@ -254,9 +275,13 @@ private struct ExtractionFeedbackPanel: View {
                 .font(.system(size: 15, weight: .semibold))
                 .foregroundStyle(quality == .weak ? Color(nsColor: .systemOrange) : Color.accentColor)
                 .frame(width: 30, height: 30)
-                .background(Color(nsColor: .controlBackgroundColor).opacity(0.82), in: RoundedRectangle(cornerRadius: 7))
+                .background(Color(nsColor: .controlBackgroundColor).opacity(0.82), in: RoundedRectangle(cornerRadius: PlainTheme.Radius.small))
 
-            VStack(alignment: .leading, spacing: 3) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("EXTRACTION NOTE")
+                    .font(.caption2.weight(.bold))
+                    .tracking(0.9)
+                    .foregroundStyle(.tertiary)
                 Text(title)
                     .font(.subheadline.weight(.semibold))
                 Text("If the page looks wrong, send a prefilled report so the extractor can learn from this URL.")
@@ -275,11 +300,7 @@ private struct ExtractionFeedbackPanel: View {
             .buttonStyle(.bordered)
         }
         .padding(14)
-        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 8))
-        .overlay {
-            RoundedRectangle(cornerRadius: 8)
-                .stroke(Color(nsColor: .separatorColor).opacity(0.35), lineWidth: 1)
-        }
+        .plainPanel()
     }
 
     private var title: String {
@@ -317,7 +338,7 @@ private struct QuoteSelectableElementView<Content: View>: View {
             .overlay {
                 RoundedRectangle(cornerRadius: 8)
                     .stroke(
-                        isSelected ? Color.accentColor.opacity(0.42) : Color(nsColor: .separatorColor).opacity(isHovering ? 0.28 : 0),
+                        isSelected ? Color.accentColor.opacity(0.42) : (isHovering ? PlainTheme.Stroke.hairline : .clear),
                         lineWidth: 1
                     )
             }
@@ -358,20 +379,19 @@ private struct SourceLine: View {
     var url: URL
 
     var body: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: 7) {
             Image(systemName: "network")
-                .font(.system(size: 11.5, weight: .semibold))
+                .font(.system(size: 10.5, weight: .bold))
                 .foregroundStyle(.tint)
-            Text(host)
-                .font(.caption.weight(.semibold))
+            Text(host.uppercased())
+                .font(.caption2.weight(.bold))
+                .tracking(0.9)
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
             Text(url.scheme?.uppercased() ?? "WEB")
-                .font(.caption2.weight(.bold))
+                .font(.caption2.weight(.semibold))
+                .tracking(0.9)
                 .foregroundStyle(.tertiary)
-                .padding(.horizontal, 6)
-                .padding(.vertical, 2)
-                .background(Color(nsColor: .controlBackgroundColor).opacity(0.7), in: Capsule())
         }
         .textSelection(.enabled)
     }
@@ -384,14 +404,14 @@ private struct FindTargetHighlightModifier: ViewModifier {
         content
             .background {
                 if isActive {
-                    RoundedRectangle(cornerRadius: 8)
+                    RoundedRectangle(cornerRadius: PlainTheme.Radius.small)
                         .fill(Color.accentColor.opacity(0.08))
                         .padding(-8)
                 }
             }
             .overlay {
                 if isActive {
-                    RoundedRectangle(cornerRadius: 8)
+                    RoundedRectangle(cornerRadius: PlainTheme.Radius.small)
                         .stroke(Color.accentColor.opacity(0.7), lineWidth: 1.5)
                         .padding(-8)
                 }
@@ -402,24 +422,6 @@ private struct FindTargetHighlightModifier: ViewModifier {
 private extension View {
     func findTargetHighlight(_ isActive: Bool) -> some View {
         modifier(FindTargetHighlightModifier(isActive: isActive))
-    }
-}
-
-private struct MetadataChip: View {
-    var text: String
-    var systemName: String
-
-    var body: some View {
-        Label(text, systemImage: systemName)
-            .labelStyle(.titleAndIcon)
-            .lineLimit(1)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 5)
-            .background(.thinMaterial, in: Capsule())
-            .overlay {
-                Capsule()
-                    .stroke(Color(nsColor: .separatorColor).opacity(0.42), lineWidth: 1)
-            }
     }
 }
 
@@ -471,7 +473,7 @@ private struct DocumentElementView: View {
             .padding(.vertical, 15)
             .padding(.leading, 20)
             .padding(.trailing, 16)
-            .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 8))
+            .background(PlainTheme.panelMaterial, in: RoundedRectangle(cornerRadius: PlainTheme.Radius.panel))
             .overlay(alignment: .leading) {
                 RoundedRectangle(cornerRadius: 2)
                     .fill(Color.accentColor.opacity(0.55))
@@ -479,8 +481,8 @@ private struct DocumentElementView: View {
                     .padding(.vertical, 10)
             }
             .overlay {
-                RoundedRectangle(cornerRadius: 8)
-                    .stroke(Color(nsColor: .separatorColor).opacity(0.32), lineWidth: 1)
+                RoundedRectangle(cornerRadius: PlainTheme.Radius.panel)
+                    .stroke(PlainTheme.Stroke.hairline, lineWidth: 1)
             }
         case .list(let ordered, let items):
             VStack(alignment: .leading, spacing: 11) {
@@ -518,7 +520,7 @@ private struct DocumentElementView: View {
             .background(Color(nsColor: .controlBackgroundColor).opacity(0.82), in: RoundedRectangle(cornerRadius: 8))
             .overlay {
                 RoundedRectangle(cornerRadius: 8)
-                    .stroke(Color(nsColor: .separatorColor).opacity(0.42), lineWidth: 1)
+                    .stroke(PlainTheme.Stroke.hairline, lineWidth: 1)
             }
         case .table(let table):
             ReaderTableView(table: table)
@@ -552,24 +554,30 @@ private struct SearchResultView: View {
         Button {
             open(result.url)
         } label: {
-            VStack(alignment: .leading, spacing: 9) {
+            VStack(alignment: .leading, spacing: 7) {
                 if let displayURL = result.displayURL {
-                    Label(displayURL, systemImage: "link")
-                        .font(.caption.weight(.medium))
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
+                    HStack(spacing: 6) {
+                        Image(systemName: "link")
+                            .font(.system(size: 9.5, weight: .bold))
+                            .foregroundStyle(.tertiary)
+                        Text(displayURL.uppercased())
+                            .font(.caption2.weight(.semibold))
+                            .tracking(0.75)
+                            .foregroundStyle(.tertiary)
+                            .lineLimit(1)
+                    }
                 }
 
                 HStack(alignment: .firstTextBaseline, spacing: 10) {
                     Text(result.title)
-                        .font(readerSettings.swiftUIFont(size: 23, weight: .semibold))
+                        .font(readerSettings.swiftUIFont(size: 21.5, weight: .semibold))
                         .foregroundStyle(.primary)
                         .lineLimit(2)
                         .frame(maxWidth: .infinity, alignment: .leading)
 
                     Image(systemName: "arrow.up.right")
                         .font(.caption.weight(.bold))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(isHovering ? Color.accentColor : Color.secondary)
                 }
 
                 if let snippet = result.snippet {
@@ -580,26 +588,21 @@ private struct SearchResultView: View {
                         .lineLimit(3)
                 }
             }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 13)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 15)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .contentShape(RoundedRectangle(cornerRadius: 8))
-            .background(rowBackground, in: RoundedRectangle(cornerRadius: 8))
-            .overlay {
-                RoundedRectangle(cornerRadius: 8)
-                    .stroke(Color(nsColor: .separatorColor).opacity(isHovering ? 0.55 : 0.28), lineWidth: 1)
+            .contentShape(RoundedRectangle(cornerRadius: PlainTheme.Radius.small))
+            .background(isHovering ? PlainTheme.Tint.chip : Color.clear, in: RoundedRectangle(cornerRadius: PlainTheme.Radius.small))
+            .overlay(alignment: .top) {
+                Rectangle()
+                    .fill(PlainTheme.Stroke.hairline)
+                    .frame(height: 1)
+                    .padding(.horizontal, -12)
             }
         }
         .buttonStyle(.plain)
         .pointingHandCursor()
         .onHover { isHovering = $0 }
-    }
-
-    private var rowBackground: Color {
-        if isHovering {
-            return Color.accentColor.opacity(0.08)
-        }
-        return Color(nsColor: .controlBackgroundColor).opacity(0.36)
     }
 
     private func open(_ url: URL) {
@@ -627,7 +630,7 @@ private struct LinkPreviewView: View {
             HStack(spacing: 12) {
                 ZStack {
                     RoundedRectangle(cornerRadius: 8)
-                        .fill(Color.accentColor.opacity(0.12))
+                        .fill(PlainTheme.Tint.chip)
                     Image(systemName: "arrow.up.right")
                         .font(.system(size: 13, weight: .bold))
                         .foregroundStyle(.tint)
@@ -654,7 +657,7 @@ private struct LinkPreviewView: View {
             )
             .overlay {
                 RoundedRectangle(cornerRadius: 8)
-                    .stroke(Color(nsColor: .separatorColor).opacity(0.38), lineWidth: 1)
+                    .stroke(PlainTheme.Stroke.hairline, lineWidth: 1)
             }
         }
         .buttonStyle(.plain)
@@ -714,10 +717,10 @@ private struct ReaderHeroImageView: View {
                 .frame(maxWidth: .infinity)
                 .frame(height: 260)
                 .clipped()
-                .clipShape(RoundedRectangle(cornerRadius: 8))
+                .clipShape(RoundedRectangle(cornerRadius: PlainTheme.Radius.panel))
                 .overlay {
-                    RoundedRectangle(cornerRadius: 8)
-                        .stroke(Color(nsColor: .separatorColor).opacity(0.35), lineWidth: 1)
+                    RoundedRectangle(cornerRadius: PlainTheme.Radius.panel)
+                        .stroke(PlainTheme.Stroke.hairline, lineWidth: 1)
                 }
                 .shadow(color: .black.opacity(0.12), radius: 18, y: 8)
                 .imageActions(image: image, onSaveImage: onSaveImage, onOpenExternalLink: onOpenExternalLink)
@@ -751,10 +754,10 @@ private struct ReaderImageView: View {
                     .resizable()
                     .scaledToFit()
                     .frame(maxWidth: .infinity, alignment: .center)
-                    .clipShape(RoundedRectangle(cornerRadius: 8))
+                    .clipShape(RoundedRectangle(cornerRadius: PlainTheme.Radius.panel))
                     .overlay {
-                        RoundedRectangle(cornerRadius: 8)
-                            .stroke(Color(nsColor: .separatorColor).opacity(0.35), lineWidth: 1)
+                        RoundedRectangle(cornerRadius: PlainTheme.Radius.panel)
+                            .stroke(PlainTheme.Stroke.hairline, lineWidth: 1)
                     }
                     .shadow(color: .black.opacity(0.08), radius: 14, y: 5)
                     .imageActions(image: image, onSaveImage: onSaveImage, onOpenExternalLink: onOpenExternalLink)
@@ -769,11 +772,7 @@ private struct ReaderImageView: View {
                 .foregroundStyle(.secondary)
                 .padding(16)
                 .frame(maxWidth: .infinity, minHeight: 116, alignment: .leading)
-                .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 8))
-                .overlay {
-                    RoundedRectangle(cornerRadius: 8)
-                        .stroke(Color(nsColor: .separatorColor).opacity(0.42), lineWidth: 1)
-                }
+                .plainPanel()
                 .imageActions(image: image, onSaveImage: onSaveImage, onOpenExternalLink: onOpenExternalLink)
             }
 
@@ -843,7 +842,7 @@ private struct ReaderTableView: View {
         .background(Color(nsColor: .controlBackgroundColor).opacity(0.72), in: RoundedRectangle(cornerRadius: 8))
         .overlay {
             RoundedRectangle(cornerRadius: 8)
-                .stroke(Color(nsColor: .separatorColor).opacity(0.42), lineWidth: 1)
+                .stroke(PlainTheme.Stroke.hairline, lineWidth: 1)
         }
     }
 }

@@ -8,7 +8,10 @@ public struct PageFetcher: Sendable {
     public var safetyValidator: URLSafetyValidator
     public var addressValidator: ResolvedAddressValidator
     public var privacyConfiguration: FetchPrivacyConfiguration
-    private let sessionConfigurationFactory: @Sendable (FetchPrivacyConfiguration) -> URLSessionConfiguration
+
+    // One session per fetcher instance so connections and TLS sessions are
+    // reused across requests instead of paying setup on every fetch.
+    private let session: URLSession
 
     public init(
         maxResponseBytes: Int = 2_000_000,
@@ -28,7 +31,7 @@ public struct PageFetcher: Sendable {
         self.safetyValidator = safetyValidator
         self.addressValidator = addressValidator ?? ResolvedAddressValidator(safetyValidator: safetyValidator)
         self.privacyConfiguration = FetchPrivacyConfiguration(timeout: timeout)
-        self.sessionConfigurationFactory = sessionConfigurationFactory
+        self.session = URLSession(configuration: sessionConfigurationFactory(privacyConfiguration))
     }
 
     public func fetch(_ url: URL) async throws -> FetchedDocument {
@@ -37,11 +40,6 @@ public struct PageFetcher: Sendable {
 
     public func fetchWithMetrics(_ url: URL) async throws -> (document: FetchedDocument, metrics: PageFetchMetrics) {
         try await addressValidator.validate(url)
-
-        let session = URLSession(configuration: sessionConfigurationFactory(privacyConfiguration))
-        defer {
-            session.finishTasksAndInvalidate()
-        }
 
         var currentURL = url
         var redirectsFollowed = 0

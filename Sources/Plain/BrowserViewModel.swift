@@ -41,11 +41,31 @@ final class BrowserViewModel: ObservableObject {
             newsStore.saveResultLimit(newsResultLimit)
         }
     }
+    @Published var newsUseAppleAI: Bool = true {
+        didSet {
+            newsStore.saveUseAppleAI(newsUseAppleAI)
+        }
+    }
     @Published private(set) var newsDigest: PlainNewsDigest?
     @Published private(set) var newsProgress: PlainNewsProgress?
     @Published private(set) var newsErrorMessage: String?
-    @Published private(set) var newsAIStatus: PlainNewsAIStatus = PlainNewsIntelligenceFactory.availabilityStatus()
     @Published private(set) var isNewsRunning = false
+    /// The Apple AI path exists on this machine (framework + model). Whether it
+    /// is actually used is controlled by `newsUseAppleAI`.
+    var newsAIStatus: PlainNewsAIStatus {
+        let availability = PlainNewsIntelligenceFactory.availabilityStatus()
+        guard availability.isAppleFoundationModelsAvailable else {
+            return availability
+        }
+        guard newsUseAppleAI else {
+            return PlainNewsAIStatus(
+                title: "Apple Foundation Models",
+                detail: "Turned off. Plain News uses the fast local heuristic instead.",
+                isAppleFoundationModelsAvailable: true
+            )
+        }
+        return availability
+    }
     @Published var showsImages: Bool = true
     @Published private(set) var statusMessage: String?
     @Published private(set) var updateNotice: AppUpdate?
@@ -80,6 +100,7 @@ final class BrowserViewModel: ObservableObject {
         newsWindow = newsStore.loadWindow()
         newsLimitsResults = newsStore.loadLimitsResults()
         newsResultLimit = newsStore.loadResultLimit()
+        newsUseAppleAI = newsStore.loadUseAppleAI()
         try? imageCache.prune()
     }
 
@@ -674,9 +695,11 @@ final class BrowserViewModel: ObservableObject {
         var pipeline = newsPipeline
         let window = newsWindow
         let interests = newsInterestProfile
+        let useAppleAI = newsUseAppleAI
         let resultLimit = newsLimitsResults ? newsResultLimit : Int.max / 4
         pipeline.maxDigestItems = resultLimit
         pipeline.maxAssessedArticles = newsLimitsResults ? max(36, resultLimit * 3) : Int.max / 4
+        pipeline.intelligence = useAppleAI ? PlainNewsIntelligenceFactory.preferred() : HeuristicPlainNewsIntelligence()
         isNewsRunning = true
         newsDigest = nil
         newsErrorMessage = nil

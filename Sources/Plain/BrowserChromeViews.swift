@@ -12,12 +12,7 @@ struct FloatingStatusToast: View {
             .lineLimit(1)
             .padding(.horizontal, 10)
             .padding(.vertical, 7)
-            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 8))
-            .overlay {
-                RoundedRectangle(cornerRadius: 8)
-                    .stroke(Color(nsColor: .separatorColor).opacity(0.5), lineWidth: 1)
-            }
-            .shadow(color: .black.opacity(0.12), radius: 12, y: 4)
+            .plainFloating()
             .accessibilityLabel(message)
     }
 }
@@ -44,10 +39,10 @@ struct UpdateNoticeBanner: View {
                     .font(.caption.weight(.semibold))
                     .padding(.horizontal, 7)
                     .padding(.vertical, 4)
-                    .background(Color.accentColor.opacity(0.14), in: RoundedRectangle(cornerRadius: 6))
+                    .background(PlainTheme.Tint.chipActive, in: RoundedRectangle(cornerRadius: PlainTheme.Radius.tiny))
             }
             .buttonStyle(.plain)
-            .contentShape(RoundedRectangle(cornerRadius: 6))
+            .contentShape(RoundedRectangle(cornerRadius: PlainTheme.Radius.tiny))
 
             Button {
                 onDismiss()
@@ -58,18 +53,13 @@ struct UpdateNoticeBanner: View {
             }
             .buttonStyle(.plain)
             .contentShape(Rectangle())
-            .hoverIconButton(size: 22, cornerRadius: 6)
+            .hoverIconButton(size: 22, cornerRadius: PlainTheme.Radius.tiny)
             .help("Dismiss")
         }
         .foregroundStyle(.primary)
         .padding(.horizontal, 10)
         .padding(.vertical, 7)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 8))
-        .overlay {
-            RoundedRectangle(cornerRadius: 8)
-                .stroke(Color(nsColor: .separatorColor).opacity(0.5), lineWidth: 1)
-        }
-        .shadow(color: .black.opacity(0.12), radius: 12, y: 4)
+        .plainFloating()
         .accessibilityElement(children: .combine)
         .accessibilityLabel("Plain \(update.latestVersion) is available")
     }
@@ -89,16 +79,16 @@ struct ToolbarIconButton: View {
             action()
         } label: {
             ZStack {
-                RoundedRectangle(cornerRadius: 7)
+                RoundedRectangle(cornerRadius: PlainTheme.Radius.small)
                     .fill(backgroundColor)
                 Image(systemName: systemName)
                     .font(.system(size: 14, weight: .semibold))
                     .foregroundStyle(foregroundColor)
             }
             .frame(width: 32, height: 32)
-            .contentShape(RoundedRectangle(cornerRadius: 7))
+            .contentShape(RoundedRectangle(cornerRadius: PlainTheme.Radius.small))
             .overlay {
-                RoundedRectangle(cornerRadius: 7)
+                RoundedRectangle(cornerRadius: PlainTheme.Radius.small)
                     .stroke(borderColor, lineWidth: 1)
             }
         }
@@ -119,7 +109,7 @@ struct ToolbarIconButton: View {
 
     private var backgroundColor: Color {
         if isActive {
-            return Color.accentColor.opacity(0.16)
+            return PlainTheme.Tint.chipActive
         }
         if isHovering && isEnabled {
             return Color(nsColor: .controlBackgroundColor).opacity(0.9)
@@ -129,10 +119,10 @@ struct ToolbarIconButton: View {
 
     private var borderColor: Color {
         if isActive {
-            return Color.accentColor.opacity(0.22)
+            return PlainTheme.Stroke.accent
         }
         if isHovering && isEnabled {
-            return Color(nsColor: .separatorColor).opacity(0.36)
+            return PlainTheme.Stroke.hairline
         }
         return Color.clear
     }
@@ -300,14 +290,14 @@ struct MoreMenuRow: View {
             .padding(.horizontal, 7)
             .padding(.vertical, 6)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .contentShape(RoundedRectangle(cornerRadius: 6))
+            .contentShape(RoundedRectangle(cornerRadius: PlainTheme.Radius.tiny))
         }
         .buttonStyle(.plain)
         .disabled(!isEnabled)
         .opacity(isEnabled ? 1 : 0.42)
         .background(
-            isHovering && isEnabled ? Color.accentColor.opacity(0.12) : Color.clear,
-            in: RoundedRectangle(cornerRadius: 6)
+            isHovering && isEnabled ? PlainTheme.Tint.chip : Color.clear,
+            in: RoundedRectangle(cornerRadius: PlainTheme.Radius.tiny)
         )
         .onHover { isHovering = $0 }
         .accessibilityAddTraits(isSelected ? .isSelected : [])

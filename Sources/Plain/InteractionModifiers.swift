@@ -8,7 +8,7 @@ extension View {
 
     func hoverIconButton(
         size: CGFloat = 28,
-        cornerRadius: CGFloat = 7,
+        cornerRadius: CGFloat = PlainTheme.Radius.small,
         isDestructive: Bool = false
     ) -> some View {
         modifier(
@@ -26,6 +26,7 @@ private struct HoverIconButtonModifier: ViewModifier {
     var cornerRadius: CGFloat
     var isDestructive: Bool
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var isHovering = false
 
     func body(content: Content) -> some View {
@@ -39,9 +40,9 @@ private struct HoverIconButtonModifier: ViewModifier {
                 RoundedRectangle(cornerRadius: cornerRadius)
                     .stroke(borderColor, lineWidth: 1)
             }
-            .scaleEffect(isHovering && isEnabled ? 1.04 : 1)
+            .scaleEffect(isHovering && isEnabled && !reduceMotion ? 1.04 : 1)
             .opacity(isEnabled ? 1 : 0.36)
-            .animation(.easeOut(duration: 0.12), value: isHovering)
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.12), value: isHovering)
             .pointingHandCursor(isEnabled)
             .onHover { isHovering = $0 }
     }
@@ -60,7 +61,7 @@ private struct HoverIconButtonModifier: ViewModifier {
         if isDestructive {
             return Color(nsColor: .systemRed).opacity(0.1)
         }
-        return Color.accentColor.opacity(0.1)
+        return PlainTheme.Tint.chip
     }
 
     private var borderColor: Color {
@@ -70,7 +71,7 @@ private struct HoverIconButtonModifier: ViewModifier {
         if isDestructive {
             return Color(nsColor: .systemRed).opacity(0.2)
         }
-        return Color.accentColor.opacity(0.22)
+        return PlainTheme.Stroke.accent
     }
 }
 

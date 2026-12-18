@@ -86,7 +86,7 @@ The pipeline is:
 3. Parse feed items or extract candidate links from web sources.
 4. Apply the selected rolling or calendar time window.
 5. Deduplicate and shortlist articles locally.
-6. Assess selected articles with Apple Foundation Models when available, or a local heuristic fallback.
+6. Assess selected articles with Apple Foundation Models when available and interests are set, or a local heuristic fallback otherwise.
 7. Render the digest as native SwiftUI rows that open into Plain's reader.
 
 Plain News does not call remote AI services.

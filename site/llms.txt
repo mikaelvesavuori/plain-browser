@@ -10,7 +10,7 @@ Source and releases: https://github.com/mikaelvesavuori/plain-browser
 
 Plain fetches HTML, removes the active web runtime, extracts useful text and images, and renders the result as a native macOS document. It is intended for fast, quiet reading, research, documentation, blogs, articles, recipes, reference pages, and mostly textual websites.
 
-Plain News is an integrated source-based digest. Users choose RSS or web sources, select a rolling or calendar time window, optionally provide interests, and run a local reading pass. It uses Apple Foundation Models locally when available, with a local heuristic fallback.
+Plain News is an integrated source-based digest. Users choose RSS or web sources, select a rolling or calendar time window, optionally provide interests, and run a local reading pass. It uses Apple Foundation Models locally when available and the user has set interests, with a local heuristic fallback otherwise.
 
 Quotes is a local passage library for saved text, notes, tags, source links, copy, search, and Markdown export.
 
@@ -28,7 +28,7 @@ Plain is not a full replacement for Safari, Chrome, Firefox, or other general-pu
 - In the latest benchmark comparison, Plain text-only downloaded 78% fewer bytes, made 95% fewer requests, and reached a native document 60% sooner than Chromium on the measured corpus.
 - In the same run, Plain with images downloaded 76% fewer bytes and reached a native document 61% sooner than Chromium.
 - Current benchmark-backed claims do not include resident-memory or energy reduction claims.
-- The Apple silicon package measured as a 3.1 MB DMG, 2.7 MB zip, and 8.8 MB app bundle.
+- The Apple silicon package measured as a 3.4 MB DMG, 2.9 MB zip, and 10 MB app bundle.
 - Current benchmark-backed claims were captured on May 22, 2026 against Chromium 148.0.7778.96 on a 20-URL corpus with 3 iterations per URL.
 
 ## Product Boundary

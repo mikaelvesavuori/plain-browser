@@ -10,6 +10,11 @@ public struct PlainNewsPipeline: Sendable {
     public var maxWebCandidatesPerSource: Int
     public var maxAssessedArticles: Int
     public var maxDigestItems: Int
+    /// Upper bound on on-device model assessments per run. The shortlist is
+    /// ordered best-first by the heuristic pre-score, so the model spends its
+    /// budget where it matters most; the rest are assessed instantly by the
+    /// deterministic heuristic.
+    public var maxModelAssessments: Int
 
     public init(
         dataFetcher: PlainNewsDataFetcher = PlainNewsDataFetcher(),
@@ -20,7 +25,8 @@ public struct PlainNewsPipeline: Sendable {
         maxFeedItemsPerSource: Int = 120,
         maxWebCandidatesPerSource: Int = 10,
         maxAssessedArticles: Int = 36,
-        maxDigestItems: Int = 12
+        maxDigestItems: Int = 12,
+        maxModelAssessments: Int = 12
     ) {
         self.dataFetcher = dataFetcher
         self.feedParser = feedParser
@@ -31,6 +37,7 @@ public struct PlainNewsPipeline: Sendable {
         self.maxWebCandidatesPerSource = maxWebCandidatesPerSource
         self.maxAssessedArticles = maxAssessedArticles
         self.maxDigestItems = maxDigestItems
+        self.maxModelAssessments = maxModelAssessments
     }
 
     public func run(
@@ -42,31 +49,39 @@ public struct PlainNewsPipeline: Sendable {
     ) async -> PlainNewsDigest {
         let activeSources = sources.filter(\.isEnabled)
         await progress?(PlainNewsProgress(stage: .collecting, message: "Collecting sources", completed: 0, total: activeSources.count))
-        var articles: [PlainNewsArticle] = []
+        var collectedSources = [[PlainNewsArticle]?](repeating: nil, count: activeSources.count)
         var completedSources = 0
 
-        for source in activeSources {
-            guard !Task.isCancelled else {
-                break
+        // Fetch sources with bounded concurrency, then reassemble in source
+        // order so dedupe and ties stay deterministic.
+        await withTaskGroup(of: (Int, [PlainNewsArticle]).self) { group in
+            var iterator = activeSources.enumerated().makeIterator()
+            let limit = min(Self.maxConcurrentSourceFetches, activeSources.count)
+            for _ in 0..<limit {
+                guard let (index, source) = iterator.next() else { break }
+                group.addTask {
+                    (index, await self.collectArticles(from: source, window: window, now: now))
+                }
             }
 
-            let sourceArticles: [PlainNewsArticle]
-            switch source.kind {
-            case .rss:
-                sourceArticles = (try? await collectRSSArticles(from: source, window: window, now: now)) ?? []
-            case .web:
-                sourceArticles = await collectWebArticles(from: source, window: window, now: now)
+            while let (index, sourceArticles) = await group.next() {
+                collectedSources[index] = sourceArticles
+                completedSources += 1
+                await progress?(PlainNewsProgress(
+                    stage: .collecting,
+                    message: activeSources[index].name,
+                    completed: completedSources,
+                    total: activeSources.count
+                ))
+                if let (nextIndex, source) = iterator.next() {
+                    group.addTask {
+                        (nextIndex, await self.collectArticles(from: source, window: window, now: now))
+                    }
+                }
             }
-
-            articles.append(contentsOf: sourceArticles)
-            completedSources += 1
-            await progress?(PlainNewsProgress(
-                stage: .collecting,
-                message: "\(source.name)",
-                completed: completedSources,
-                total: activeSources.count
-            ))
         }
+
+        let articles = collectedSources.compactMap { $0 }.flatMap { $0 }
 
         let deduped = dedupe(articles)
             .filter { article in
@@ -102,13 +117,20 @@ public struct PlainNewsPipeline: Sendable {
         var assessedItems: [PlainNewsDigestItem] = []
         var usedModels = Set<String>()
         var completedAssessments = 0
+        var modelBudget = maxModelAssessments
+        let heuristicFallback = HeuristicPlainNewsIntelligence()
 
         for article in shortlisted {
             guard !Task.isCancelled else {
                 break
             }
 
-            let assessment = await intelligence.assess(article: article, interestProfile: interestProfile)
+            let assessment = await assessArticle(
+                article,
+                interestProfile: interestProfile,
+                modelBudget: &modelBudget,
+                heuristicFallback: heuristicFallback
+            )
             usedModels.insert(assessment.model)
             completedAssessments += 1
             await progress?(PlainNewsProgress(
@@ -164,6 +186,48 @@ public struct PlainNewsPipeline: Sendable {
         )
     }
 
+    private static let maxConcurrentSourceFetches = 6
+    private static let maxConcurrentPageFetches = 4
+
+    /// Decides who assesses an article. Non-model intelligence handles everything
+    /// itself; the on-device model gets at most `modelBudget` assessments per run
+    /// (best-first, since the shortlist is pre-score ordered), and only when an
+    /// article actually shares an interest term — otherwise the heuristic answers.
+    private func assessArticle(
+        _ article: PlainNewsArticle,
+        interestProfile: String,
+        modelBudget: inout Int,
+        heuristicFallback: HeuristicPlainNewsIntelligence
+    ) async -> PlainNewsAssessment {
+        guard intelligence.usesOnDeviceModel else {
+            return await intelligence.assess(article: article, interestProfile: interestProfile)
+        }
+
+        let terms = HeuristicPlainNewsIntelligence.interestTerms(from: interestProfile)
+        let canUseModel = !terms.isEmpty
+            && HeuristicPlainNewsIntelligence.couldMatch(article: article, interestProfile: interestProfile)
+
+        if canUseModel, modelBudget > 0 {
+            modelBudget -= 1
+            return await intelligence.assess(article: article, interestProfile: interestProfile)
+        }
+
+        return await heuristicFallback.assess(article: article, interestProfile: interestProfile)
+    }
+
+    private func collectArticles(from source: PlainNewsSource, window: PlainNewsWindow, now: Date) async -> [PlainNewsArticle] {
+        guard !Task.isCancelled else {
+            return []
+        }
+
+        switch source.kind {
+        case .rss:
+            return (try? await collectRSSArticles(from: source, window: window, now: now)) ?? []
+        case .web:
+            return await collectWebArticles(from: source, window: window, now: now)
+        }
+    }
+
     private func modelSummary(from usedModels: Set<String>) -> String? {
         guard !usedModels.isEmpty else {
             return nil
@@ -213,45 +277,75 @@ public struct PlainNewsPipeline: Sendable {
             return []
         }
 
-        let links = linkCandidates(from: sourceDocument)
-            .prefix(maxWebCandidatesPerSource)
-        var articles: [PlainNewsArticle] = []
+        let links = Array(linkCandidates(from: sourceDocument)
+            .prefix(maxWebCandidatesPerSource))
+        var results = [PlainNewsArticle?](repeating: nil, count: links.count)
 
-        for link in links {
-            guard let document = try? await documentPipeline.load(link.url.absoluteString, fetchImages: false) else {
-                articles.append(PlainNewsArticle(
-                    sourceID: source.id,
-                    sourceName: source.name,
-                    sourceKind: source.kind,
-                    title: link.title,
-                    url: link.url,
-                    publishedAt: nil,
-                    observedAt: now,
-                    excerpt: link.excerpt,
-                    content: link.excerpt
-                ))
-                continue
+        // Fetch article pages with bounded concurrency per source and
+        // reassemble in link order so dedupe stays deterministic.
+        await withTaskGroup(of: (Int, PlainNewsArticle?).self) { group in
+            var iterator = links.enumerated().makeIterator()
+            let limit = min(Self.maxConcurrentPageFetches, links.count)
+            for _ in 0..<limit {
+                guard let (index, link) = iterator.next() else { break }
+                group.addTask {
+                    (index, await self.webArticle(from: link, source: source, window: window, now: now))
+                }
             }
 
-            guard window.contains(document.publishedAt ?? document.fetchedAt, relativeTo: now) else {
-                continue
+            while let (index, article) = await group.next() {
+                results[index] = article
+                if let (nextIndex, link) = iterator.next() {
+                    group.addTask {
+                        (nextIndex, await self.webArticle(from: link, source: source, window: window, now: now))
+                    }
+                }
             }
+        }
 
-            let plainText = textExporter.plainText(from: document)
-            articles.append(PlainNewsArticle(
+        return results.compactMap { $0 }
+    }
+
+    private func webArticle(
+        from link: PlainNewsLinkCandidate,
+        source: PlainNewsSource,
+        window: PlainNewsWindow,
+        now: Date
+    ) async -> PlainNewsArticle? {
+        guard !Task.isCancelled else {
+            return nil
+        }
+
+        guard let document = try? await documentPipeline.load(link.url.absoluteString, fetchImages: false) else {
+            return PlainNewsArticle(
                 sourceID: source.id,
                 sourceName: source.name,
                 sourceKind: source.kind,
-                title: document.title ?? link.title,
-                url: document.finalURL,
-                publishedAt: document.publishedAt,
-                observedAt: document.fetchedAt,
-                excerpt: document.excerpt ?? link.excerpt,
-                content: plainText
-            ))
+                title: link.title,
+                url: link.url,
+                publishedAt: nil,
+                observedAt: now,
+                excerpt: link.excerpt,
+                content: link.excerpt
+            )
         }
 
-        return articles
+        guard window.contains(document.publishedAt ?? document.fetchedAt, relativeTo: now) else {
+            return nil
+        }
+
+        let plainText = textExporter.plainText(from: document)
+        return PlainNewsArticle(
+            sourceID: source.id,
+            sourceName: source.name,
+            sourceKind: source.kind,
+            title: document.title ?? link.title,
+            url: document.finalURL,
+            publishedAt: document.publishedAt,
+            observedAt: document.fetchedAt,
+            excerpt: document.excerpt ?? link.excerpt,
+            content: plainText
+        )
     }
 
     private func linkCandidates(from document: DocumentModel) -> [PlainNewsLinkCandidate] {
@@ -500,6 +594,9 @@ public struct PlainNewsDataFetcher: Sendable {
     public var safetyValidator: URLSafetyValidator
     public var addressValidator: ResolvedAddressValidator
     public var privacyConfiguration: FetchPrivacyConfiguration
+    // One session per fetcher instance so connections and TLS sessions are
+    // reused across requests instead of paying setup on every fetch.
+    private let session: URLSession
 
     public init(
         maxResponseBytes: Int = 2_000_000,
@@ -516,15 +613,11 @@ public struct PlainNewsDataFetcher: Sendable {
         self.safetyValidator = safetyValidator
         self.addressValidator = addressValidator ?? ResolvedAddressValidator(safetyValidator: safetyValidator)
         self.privacyConfiguration = FetchPrivacyConfiguration(timeout: timeout)
+        self.session = URLSession(configuration: privacyConfiguration.makeURLSessionConfiguration())
     }
 
     public func fetch(_ url: URL, acceptHeader: String) async throws -> (data: Data, finalURL: URL) {
         try await addressValidator.validate(url)
-
-        let session = URLSession(configuration: privacyConfiguration.makeURLSessionConfiguration())
-        defer {
-            session.finishTasksAndInvalidate()
-        }
 
         var currentURL = url
         var redirectsFollowed = 0

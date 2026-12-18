@@ -5,7 +5,14 @@ import FoundationModels
 
 public protocol PlainNewsIntelligence: Sendable {
     var modelName: String { get }
+    /// True when assessments may call the on-device model (slow). The pipeline
+    /// uses this to bound how many on-device calls happen per run.
+    var usesOnDeviceModel: Bool { get }
     func assess(article: PlainNewsArticle, interestProfile: String) async -> PlainNewsAssessment
+}
+
+public extension PlainNewsIntelligence {
+    var usesOnDeviceModel: Bool { false }
 }
 
 public struct PlainNewsAIStatus: Equatable, Sendable {
@@ -41,7 +48,7 @@ public enum PlainNewsIntelligenceFactory {
             if intelligence.isAvailable {
                 return PlainNewsAIStatus(
                     title: "Apple Foundation Models",
-                    detail: "Local Apple AI is available for article selection and summaries.",
+                    detail: "Local Apple AI is used for article selection and summaries when your interest list is set.",
                     isAppleFoundationModelsAvailable: true
                 )
             }
@@ -142,6 +149,22 @@ public struct HeuristicPlainNewsIntelligence: PlainNewsIntelligence {
         return score
     }
 
+    /// Cheap pre-filter: returns true when the article could match the
+    /// interest profile. When the profile is empty everything is a
+    /// candidate (callers may apply their own empty-profile policy);
+    /// otherwise an article that shares no interest terms is ruled out
+    /// and the caller may skip the on-device model entirely.
+    static func couldMatch(article: PlainNewsArticle, interestProfile: String) -> Bool {
+        let terms = interestTerms(from: interestProfile)
+        guard !terms.isEmpty else {
+            return true
+        }
+        let text = [article.title, article.excerpt, article.content]
+            .joined(separator: " ")
+            .lowercased()
+        return terms.contains { text.contains($0) }
+    }
+
     static func interestTerms(from value: String) -> [String] {
         let separators = CharacterSet(charactersIn: ",\n")
         let rawTerms = value
@@ -190,8 +213,28 @@ public struct HeuristicPlainNewsIntelligence: PlainNewsIntelligence {
 
 #if canImport(FoundationModels)
 @available(macOS 26.0, *)
+@Generable
+private struct AppleNewsAssessment {
+    @Guide(description: "True when the article should be included in the digest.")
+    var include: Bool
+
+    @Guide(description: "Relevance from 0 (irrelevant) to 5 (essential).", .range(0...5))
+    var relevance: Int
+
+    @Guide(description: "Up to five short topic tags.", .maximumCount(5))
+    var topics: [String]
+
+    @Guide(description: "One short sentence explaining the decision.")
+    var reason: String
+
+    @Guide(description: "One sentence summary of the article. Do not invent facts.")
+    var summary: String
+}
+
+@available(macOS 26.0, *)
 public struct AppleFoundationNewsIntelligence: PlainNewsIntelligence {
     public let modelName = "Apple Foundation Models"
+    public let usesOnDeviceModel = true
     private let fallback = HeuristicPlainNewsIntelligence()
 
     public init() {}
@@ -205,15 +248,33 @@ public struct AppleFoundationNewsIntelligence: PlainNewsIntelligence {
             return await fallback.assess(article: article, interestProfile: interestProfile)
         }
 
+        // With no interests the model's include/relevance are uninformative
+        // (everything is a candidate), so it can't improve selection and
+        // only costs a call per article. Use the heuristic instead.
+        // With interests set, skip articles the cheap heuristic rules out.
+        guard HeuristicPlainNewsIntelligence.couldMatch(article: article, interestProfile: interestProfile),
+              !HeuristicPlainNewsIntelligence.interestTerms(from: interestProfile).isEmpty else {
+            return await fallback.assess(article: article, interestProfile: interestProfile)
+        }
+
         do {
             let session = LanguageModelSession(instructions: """
-            You classify articles for a private local reading digest. Be calm, terse, and source-grounded. Return only valid JSON with include, relevance, topics, reason, and summary.
+            You classify articles for a private local reading digest. Be calm, terse, and source-grounded. Summaries must not invent facts.
             """)
             let response = try await session.respond(
                 to: prompt(article: article, interestProfile: interestProfile),
-                options: GenerationOptions(temperature: 0.1, maximumResponseTokens: 260)
+                generating: AppleNewsAssessment.self,
+                options: GenerationOptions(samplingMode: .greedy, maximumResponseTokens: 200)
             )
-            return try decodeAssessment(response.content)
+            let decoded = response.content
+            return PlainNewsAssessment(
+                include: decoded.include,
+                relevance: max(0, min(5, decoded.relevance)),
+                topics: Array(decoded.topics.prefix(5)),
+                reason: decoded.reason,
+                summary: decoded.summary,
+                model: modelName
+            )
         } catch {
             return await fallback.assess(article: article, interestProfile: interestProfile)
         }
@@ -221,12 +282,11 @@ public struct AppleFoundationNewsIntelligence: PlainNewsIntelligence {
 
     private func prompt(article: PlainNewsArticle, interestProfile: String) -> String {
         let payload = ArticlePayload(
-            interestProfile: interestProfile,
             title: article.title,
             source: article.sourceName,
             published: article.publishedAt?.ISO8601Format() ?? "",
             excerpt: article.excerpt,
-            content: String(article.content.prefix(2400))
+            content: String(article.content.prefix(1200))
         )
         let data = (try? JSONEncoder().encode(payload)) ?? Data()
         let json = String(data: data, encoding: .utf8) ?? "{}"
@@ -237,57 +297,15 @@ public struct AppleFoundationNewsIntelligence: PlainNewsIntelligence {
 
         Article payload:
         \(json)
-
-        Return only valid JSON:
-        {
-          "include": true,
-          "relevance": 0,
-          "topics": ["topic"],
-          "reason": "short reason",
-          "summary": "one sentence, no invented facts"
-        }
         """
     }
 
-    private func decodeAssessment(_ value: String) throws -> PlainNewsAssessment {
-        let json = extractJSONObject(from: value)
-        let data = Data(json.utf8)
-        let decoded = try JSONDecoder().decode(DecodedAssessment.self, from: data)
-        return PlainNewsAssessment(
-            include: decoded.include,
-            relevance: decoded.relevance,
-            topics: decoded.topics,
-            reason: decoded.reason,
-            summary: decoded.summary,
-            model: modelName
-        )
-    }
-
-    private func extractJSONObject(from value: String) -> String {
-        guard let start = value.firstIndex(of: "{"),
-              let end = value.lastIndex(of: "}"),
-              start <= end else {
-            return value
-        }
-
-        return String(value[start...end])
-    }
-
     private struct ArticlePayload: Encodable {
-        var interestProfile: String
         var title: String
         var source: String
         var published: String
         var excerpt: String
         var content: String
-    }
-
-    private struct DecodedAssessment: Decodable {
-        var include: Bool
-        var relevance: Int
-        var topics: [String]
-        var reason: String
-        var summary: String
     }
 }
 #endif
