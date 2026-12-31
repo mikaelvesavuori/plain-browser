@@ -1,0 +1,35 @@
+# Plain Assistant
+
+Plain Assistant is a native macOS menu-bar assistant for fast, quiet answers and careful file work. Its lead line is: "When you want an answer, ask Plain."
+
+Canonical site: https://browseplain.com/assistant
+Assumed domain: browseplain.com (subpath of the Plain domain)
+Source and releases: https://github.com/mikaelvesavuori/plain-assistant
+
+## Summary
+
+Plain Assistant is a native Swift menu-bar app (SwiftUI, macOS 14+, Apple silicon). ⌥Space opens a Spotlight-style quick-ask panel; the main window shows history, the Files library, and settings. Users bring their own model or use keyless OVHcloud and keyless Pollinations; local Ollama or LM Studio are auto-detected on first run, otherwise keyless Pollinations is used with no key at all.
+
+Plain Assistant can create and edit files, but only inside its own Files library, only after explicit per-change confirmation (or a per-chat "allow all" the user chooses), and `edit_file` applies only when the target text matches exactly once. Nothing outside the Files library is ever written.
+
+Web search is available through a model-driven `web_search` tool (Mojeek, with DuckDuckGo as fallback when Mojeek blocks the network). It is optional and never mandatory: "web search on" means the tool is offered, not that the model must call it. `read_url`, `write_file`, and `edit_file` are always available to the model.
+
+## Key Claims
+
+- Plain Assistant has no telemetry, analytics, account system, sync service, or product metrics of any kind.
+- API keys are stored in a plain file readable only by the owner on the local Mac. They are sent nowhere except the provider the user configured.
+- History is stored locally as JSON and can be cleared at any time. Private mode chats are never written to disk.
+- Writes to disk always require explicit user confirmation, or a per-chat opt-in ("allow all in chat"). Edits require an exact-once text match.
+- Private mode chats, including attachments, never persist. Files created via confirmed tools are real outputs and remain in the Files library.
+- In single-machine measurements (macOS 27.3, arm64, build 27, December 30, 2026): 8.3 MB DMG, 16 MB on-disk footprint, ~77 MB resident memory, 11 threads, 0% CPU while idle. These are single-machine measurements, not a comparative benchmark.
+- The Apple silicon build is ad-hoc signed and is not notarized.
+
+## Product Boundary
+
+Good fit: questions, short explanations, comparisons, drafts, files the user attaches, small reviewable file work in the Files library, and EU/GDPR-friendly hosted or local models.
+
+Wrong fit: autonomous long-running agent loops, replacing an editor or IDE, or any task whose file changes the user does not want to review. Plain Assistant pauses for confirmation by design.
+
+## Reporting Issues
+
+If something looks wrong or breaks, users can report it to hello@browseplain.com or open an issue at https://github.com/mikaelvesavuori/plain-assistant/issues/new.

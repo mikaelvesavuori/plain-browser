@@ -1,0 +1,13 @@
+When you want an answer, ask Plain. Plain Assistant is a native macOS menu-bar assistant for fast, quiet answers and careful file work: bring your own model, optional web search, keys stored only on the user's Mac, and no product telemetry.
+
+Use "Plain Assistant" as the product name and "Plain" only when category clarity or search intent matters. Plain Assistant is the AI sibling of Plain Browser (browseplain.com).
+
+Plain Assistant is a narrow, quiet assistant — not a full AI chat-app replacement and not an autonomous agent platform. Its strongest architectural claims are: no telemetry or account system; keys in a plain file only the owner can read; history is local JSON and private mode never writes chats to disk; every file write requires explicit confirmation (or a per-chat "allow all"); an edit applies only when the target matches exactly once; all file work is confined to the Files library.
+
+Eighteen built-in providers are supported, including EU/GDPR-friendly options (evroc, Scaleway, keyless OVHcloud, keyless Pollinations) and local Ollama or LM Studio. First run detects Ollama or an evroc key when configured, else falls back to keyless Pollinations with no configuration.
+
+The app is currently ad-hoc signed and is not notarized. Downloads are distributed via GitHub releases: https://github.com/mikaelvesavuori/plain-assistant/releases/latest.
+
+If something looks wrong in Plain Assistant, users can report it to hello@browseplain.com or open a GitHub issue at https://github.com/mikaelvesavuori/plain-assistant/issues/new.
+
+The assumed marketing URL is https://browseplain.com/assistant.
