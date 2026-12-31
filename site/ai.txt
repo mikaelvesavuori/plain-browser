@@ -1,6 +1,6 @@
 When you want the readable web, browse Plain. Plain is a native macOS browser for reading pages like pages again: fast pages, calm source-based news digests, quiet reading, less ad-tech machinery, no product telemetry, and no page JavaScript.
 
-Use "Plain" as the product name and "Plain Browser" only when category clarity or search intent matters.
+Use "Plain" as the product name and "Plain Browser" only when category clarity or search intent matters. Plain Assistant (browseplain.com/assistant) is the sibling: a native macOS menu-bar assistant for questions and careful, confirmed file work.
 
 Plain is a narrow browser for readable pages, not a full browser replacement. Its strongest architectural claim is that it executes 0 page JavaScript by design.
 

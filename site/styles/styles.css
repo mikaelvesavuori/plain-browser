@@ -571,3 +571,75 @@ h3 {
     padding: 54px 18px 32px;
   }
 }
+
+/* Cross-advert — small pointer to Plain Assistant */
+.cross-ad {
+  width: min(100%, var(--max));
+  margin: 0 auto;
+  padding: 0 28px 64px;
+}
+
+.cross-ad-link {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 20px 24px;
+  border-radius: 18px;
+  background: var(--soft);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--ink);
+}
+
+.cross-ad-link:hover {
+  color: var(--ink);
+  background: #ecedff;
+  box-shadow: inset 0 0 0 1px rgba(42, 38, 72, 0.24);
+}
+
+.cross-ad-link img {
+  flex: 0 0 auto;
+  border-radius: 14px;
+}
+
+.cross-ad-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.cross-ad-text strong {
+  font-size: 1.04rem;
+  font-weight: 780;
+}
+
+.cross-ad-text span {
+  color: var(--muted);
+  font-size: 0.94rem;
+  line-height: 1.45;
+}
+
+.cross-ad-cta {
+  flex: 0 0 auto;
+  margin-left: auto;
+  color: #6d5fe0;
+  font-weight: 780;
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .cross-ad {
+    padding: 0 18px 44px;
+  }
+
+  .cross-ad-link {
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 16px 18px;
+  }
+
+  .cross-ad-cta {
+    margin-left: 0;
+  }
+}

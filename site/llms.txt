@@ -37,6 +37,10 @@ Good fit: articles, blogs, essays, documentation, forums, recipes, reference pag
 
 Wrong fit: banking, shopping carts, rich editors, SaaS dashboards, social feeds, complex login flows, video apps, and JavaScript-only pages.
 
+## Sibling Product
+
+Plain Assistant (https://browseplain.com/assistant) is the sibling: a native macOS menu-bar assistant for questions, short documents, and careful, confirmed file work. Not a chat-app replacement; same ethos — no account, no telemetry.
+
 ## Reporting Page Issues
 
 Readable-page extraction depends on real-world HTML and will improve through examples. If a readable page looks wrong, users should report the URL, what looked wrong, and a screenshot if useful to hello@browseplain.com or https://github.com/mikaelvesavuori/plain-browser/issues/new.
